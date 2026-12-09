@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Source of public/og.png (1200 × 630). Re-render with: node scripts/og/render.mjs -->
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Newsreader Variable"; font-style: normal; font-weight: 200 800;
+    src: url("../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Newsreader Variable"; font-style: italic; font-weight: 200 800;
+    src: url("../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Hanken Grotesk Variable"; font-style: normal; font-weight: 100 900;
+    src: url("../../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); }
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; box-sizing: border-box; padding: 64px 80px 56px; background: #F5F2EC; color: #16140F;
+    font-family: "Hanken Grotesk Variable", sans-serif; display: grid; grid-template-rows: auto 1fr auto; -webkit-font-smoothing: antialiased; }
+  .head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1.5px solid #16140F; }
+  .mark { display: flex; align-items: center; gap: 16px; }
+  .mark svg { width: 44px; height: 44px; color: #1F4D3A; }
+  .name { font-family: "Newsreader Variable", serif; font-size: 38px; font-weight: 500; }
+  .name span { font-style: italic; font-weight: 400; }
+  .run { font-size: 17px; letter-spacing: .14em; text-transform: uppercase; color: #5E5A52; }
+  h1 { align-self: end; margin: 0 0 32px; font-family: "Newsreader Variable", serif; font-weight: 400; font-size: 92px; line-height: .98; letter-spacing: -.022em; }
+  h1 em { color: #1F4D3A; }
+  .foot { display: flex; justify-content: space-between; padding-top: 18px; border-top: 4px double #16140F; font-size: 22px; color: #5E5A52; }
+  .foot b { color: #16140F; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="mark">
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M14 4.5v6.5M14 11 6.5 17.5M14 11l7.5 6.5M6.5 17.5V24M21.5 17.5V24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+        <circle cx="14" cy="4.5" r="2.4" fill="currentColor" /><circle cx="6.5" cy="24" r="1.7" fill="currentColor" /><circle cx="21.5" cy="24" r="1.7" fill="currentColor" />
+      </svg>
+      <span class="name">Exzellent <span>Gruppe</span></span>
+    </div>
+    <span class="run">Exzellent · Zellingo · RRR Gruppe</span>
+  </div>
+  <h1>Sprache, Bildung<br />und der Blick<br /><em>nach oben.</em></h1>
+  <div class="foot"><b>exzellentgruppe.de</b><span>Bildung · Sprachlabore · Raumfahrt</span></div>
+</body>
+</html>

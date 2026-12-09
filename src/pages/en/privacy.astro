@@ -1,0 +1,66 @@
+---
+import LegalPage from '../../components/LegalPage.astro';
+import P from '../../components/Pending.astro';
+import { route } from '../../lib/site';
+const lang = 'en';
+---
+<LegalPage lang={lang} label="Legal" title="Privacy · Exzellent Gruppe" h1="Privacy notice"
+  description="How the Exzellent Gruppe website handles personal data (Art. 13 GDPR)." alternate="datenschutz/">
+  <p class="prose__lede">This page explains which personal data is processed when you visit this website, why, on what legal basis, and what rights you have. It follows the structure of Art. 13 GDPR.</p>
+
+  <h2>1. Controller</h2>
+  <p>Controller within the meaning of Art. 4 (7) GDPR (Art. 13 (1) (a) GDPR):</p>
+  <p>
+    Exzellent Gruppe <P label="Legal form" lang={lang} /><br />
+    <P label="Address" lang={lang} /><br />
+    Represented by: <P label="Authorised representative" lang={lang} /><br />
+    Email: <P label="Email address" lang={lang} />
+  </p>
+
+  <h2>2. Data protection officer</h2>
+  <p>Art. 13 (1) (b) GDPR: <P label="Contact details of the data protection officer, if one is appointed" lang={lang} /></p>
+
+  <h2>3. Serving the website</h2>
+  <p>This website consists of static pages and is currently served through GitHub Pages, a service of GitHub, Inc. (USA). When a page is requested, the provider processes technically necessary data, in particular your IP address, the date and time of the request, the address requested, and details of your browser and operating system.</p>
+  <dl class="ledger ledger--tight">
+    <div class="ledger__row"><dt>Purpose</dt><dd>Delivering the website, security and stable operation</dd></div>
+    <div class="ledger__row"><dt>Legal basis</dt><dd>Art. 6 (1) (f) GDPR (legitimate interest in a secure, working website)</dd></div>
+    <div class="ledger__row"><dt>Transfers to third countries</dt><dd><P label="Basis for the transfer to the USA" lang={lang} /></dd></div>
+    <div class="ledger__row"><dt>Retention</dt><dd><P label="How long the provider keeps server logs" lang={lang} /></dd></div>
+  </dl>
+
+  <h2>4. Contact form and speculative applications</h2>
+  <p>When you write to us through the <a href={route('contact', lang)}>contact form</a>, we process your name, email address, topic and message. For a <a href={`${route('careers', lang)}#initiativ`}>speculative application</a> we also process your area of interest, the role you are looking for and a link to your CV or profile, if you provide them.</p>
+  <p>The forms are sent through the Web3Forms service, which forwards the details to us by email. While the form is being set up, no data is sent; the form tells you so.</p>
+  <dl class="ledger ledger--tight">
+    <div class="ledger__row"><dt>Purpose</dt><dd>Answering your request; for applications, deciding on employment</dd></div>
+    <div class="ledger__row"><dt>Legal basis</dt><dd>Art. 6 (1) (b) GDPR (steps prior to a contract or employment) and Art. 6 (1) (f) GDPR (answering general enquiries)</dd></div>
+    <div class="ledger__row"><dt>Recipients</dt><dd>Web3Forms as processor: <P label="Provider, seat and data processing agreement" lang={lang} />; within the group, the company your request concerns</dd></div>
+    <div class="ledger__row"><dt>Transfers to third countries</dt><dd><P label="To be stated after reviewing the provider" lang={lang} /></dd></div>
+    <div class="ledger__row"><dt>Retention</dt><dd><P label="Retention period for enquiries and applications" lang={lang} /></dd></div>
+  </dl>
+
+  <h2>5. Fonts, cookies and analytics</h2>
+  <p>The fonts on this website are served from the same server as the pages; no connection is made to font providers. The website sets no cookies and uses no analytics or tracking tools.</p>
+
+  <h2>6. Links to other websites</h2>
+  <p>This website links to the websites of the group's companies and their offers. Their own privacy notices apply there.</p>
+
+  <h2>7. Your rights</h2>
+  <p>You have the right to</p>
+  <ul>
+    <li>access your data (Art. 15 GDPR),</li>
+    <li>have incorrect data corrected (Art. 16 GDPR),</li>
+    <li>erasure (Art. 17 GDPR),</li>
+    <li>restriction of processing (Art. 18 GDPR),</li>
+    <li>data portability (Art. 20 GDPR), and</li>
+    <li>object to processing based on Art. 6 (1) (f) GDPR (Art. 21 GDPR).</li>
+  </ul>
+  <p>You can withdraw any consent at any time with effect for the future (Art. 7 (3) GDPR). You can also lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). The authority responsible for us is: <P label="competent supervisory authority" lang={lang} /></p>
+
+  <h2>8. Whether you have to provide data</h2>
+  <p>You are not obliged to give us any data. Without a name, email address and message, however, we cannot answer a request or application.</p>
+
+  <h2>9. Automated decisions</h2>
+  <p>This website does not use automated decision-making, including profiling, within the meaning of Art. 22 GDPR.</p>
+</LegalPage>

@@ -9,6 +9,7 @@
     "sync:family": "node scripts/sync-family.mjs gruppe"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource-variable/newsreader": "^5.3.1",
     "astro": "^7.4.14"

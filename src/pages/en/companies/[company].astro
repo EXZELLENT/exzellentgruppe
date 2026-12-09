@@ -1,0 +1,9 @@
+---
+import CompanyPage from '../../../components/CompanyPage.astro';
+import { companies } from '../../../lib/site';
+export function getStaticPaths() {
+  return companies.filter((c) => c.page).map((c) => ({ params: { company: c.page!.en.split('/').filter(Boolean).at(-1)! }, props: { id: c.id } }));
+}
+const { id } = Astro.props;
+---
+<CompanyPage id={id} lang="en" />

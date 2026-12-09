@@ -1,27 +1,31 @@
 ---
+/** One page per company, generated from src/data/companies.json plus the copy in src/lib/copy.ts. */
 import Base from '../layouts/Base.astro';
-import { byId, companies, pathTo, href, homePath, t, statusGlyph, type Lang } from '../lib/site';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+import { byId, childrenOf, companies, companiesAnchor, companyHref, pathTo, href, homePath, route, t, statusGlyph, type Lang } from '../lib/site';
+import { companyCopy } from '../lib/copy';
+interface Props { id: string; lang: Lang }
+const { id, lang } = Astro.props;
 const s = t[lang];
-const z = s.zellingo;
-const co = byId('zellingo');
-const chain = pathTo('zellingo');
-const parent = byId(co.parent!);
+const z = s.co;
+const co = byId(id);
+const copy = companyCopy[id][lang];
+const chain = pathTo(id);
+const parent = co.parent ? byId(co.parent) : undefined;
+const kids = childrenOf(id);
 const home = href(homePath(lang));
+const about = route('about', lang);
 const siblings = companies.filter((c) => c.parent !== null && c.id !== co.id);
-const factsFor: Record<string, string[][]> = { sprachwerk: z.courseFacts, sprachcafe: z.cafeFacts, 'sprachwerk-games': z.gamesFacts };
-const ways = lang === 'de' ? ['im Kurs,', 'im Gespräch,', 'im Spiel.'] : ['in class,', 'in conversation,', 'at play.'];
-const lead = lang === 'de' ? 'Deutsch lernen' : 'Learning German';
+const factsFor = copy.facts ?? {};
+const productsIndex = `${route('products', lang)}?company=${co.id}`;
 ---
-<Base title={z.title} description={z.description} lang={lang} current="zellingo"
+<Base title={copy.title} description={copy.description} lang={lang} current="companies"
       alternate={co.page![lang === 'de' ? 'en' : 'de']}>
   <main id="inhalt" tabindex="-1">
     <div class="wrap">
       <nav class="crumbs" aria-label={z.crumbs}>
         <ol role="list">
           <li><a href={home}>Exzellent Gruppe</a></li>
-          <li><a href={`${home}#struktur`}>{z.companies}</a></li>
+          <li><a href={`${about}#${companiesAnchor[lang]}`}>{z.companies}</a></li>
           <li><a href={href(co.page![lang])} aria-current="page">{co.name}</a></li>
         </ol>
       </nav>
@@ -34,11 +38,11 @@ const lead = lang === 'de' ? 'Deutsch lernen' : 'Learning German';
       </p>
       <div class="cohero__grid">
         <div>
-          <h1 class="cohero__title">{co.name}</h1>
+          <h1 class="cohero__title" class:list={[{ 'cohero__title--long': co.name.length > 8 }]}>{co.name}</h1>
           <p class="cohero__ways">
-            <span class="visually-hidden">{lead} {ways.join(' ')}</span>
-            <span class="cohero__waylead" aria-hidden="true">{lead}</span>
-            {ways.map((w, i) => <span class={`cohero__way cohero__way--${i + 1}`} aria-hidden="true"><span class="cohero__waynum">{i + 1}</span>{w}</span>)}
+            <span class="visually-hidden">{copy.lead} {copy.ways.join(' ')}</span>
+            <span class="cohero__waylead" aria-hidden="true">{copy.lead}</span>
+            {copy.ways.map((w, i) => <span class={`cohero__way cohero__way--${i + 1}`} aria-hidden="true"><span class="cohero__waynum">{i + 1}</span>{w}</span>)}
           </p>
         </div>
         <aside class="lineage" aria-labelledby="lineage-title">
@@ -48,7 +52,7 @@ const lead = lang === 'de' ? 'Deutsch lernen' : 'Learning German';
               <li class={`lineage__item${c.id === co.id ? ' is-here' : ''}`} style={`--i:${i}`}>
                 {c.id === co.id
                   ? <span aria-current="page"><span class="lineage__num">{c.number}</span>{c.name}</span>
-                  : <a href={`${home}#${c.id}`}>{c.number && <span class="lineage__num">{c.number}</span>}{c.name}</a>}
+                  : <a href={c.parent ? companyHref(c, lang) : about}>{c.number && <span class="lineage__num">{c.number}</span>}{c.name}</a>}
                 <span class="lineage__field">{c.field[lang]}</span>
               </li>
             ))}
@@ -59,15 +63,24 @@ const lead = lang === 'de' ? 'Deutsch lernen' : 'Learning German';
 
     <section class="wrap section about" aria-labelledby="what-title">
       <div class="about__text">
-        <h2 id="what-title" class="section__title">{z.whatTitle}</h2>
+        <h2 id="what-title" class="section__title">{lang === 'de' ? `Was ${co.name} macht` : `What ${co.name} does`}</h2>
         <p class="about__lede">{co.summary[lang]}</p>
-        {z.what.map((p) => <p>{p}</p>)}
+        {copy.what.map((p) => <p>{p}</p>)}
       </div>
       <aside class="factsheet" aria-labelledby="facts-title">
         <h2 id="facts-title" class="factsheet__title">{z.factsTitle}</h2>
         <dl>
           <div><dt>{z.facts.website}</dt><dd><a href={co.url} rel="noopener">{co.domain}</a></dd></div>
-          <div><dt>{z.facts.parent}</dt><dd><a href={`${home}#${parent.id}`}>{parent.name}</a>, {chain[0].name}</dd></div>
+          {parent && (
+            <div><dt>{z.facts.parent}</dt><dd>
+              {parent.parent
+                ? <><a href={companyHref(parent, lang)}>{parent.name}</a>, <a href={about}>{chain[0].name}</a></>
+                : <a href={about}>{parent.name}</a>}
+            </dd></div>
+          )}
+          {kids.length > 0 && (
+            <div><dt>{z.facts.children}</dt><dd>{kids.map((k, i) => <>{i > 0 && ', '}<a href={companyHref(k, lang)}>{k.name}</a></>)}</dd></div>
+          )}
           <div><dt>{z.facts.field}</dt><dd>{co.field[lang]}</dd></div>
           <div><dt>{z.facts.offers}</dt><dd>{co.products.map((p) => p.name[lang]).join(', ')}</dd></div>
           <div><dt>{z.facts.seat}</dt><dd class="is-pending">{z.pending}</dd></div>
@@ -78,7 +91,10 @@ const lead = lang === 'de' ? 'Deutsch lernen' : 'Learning German';
     </section>
 
     <section class="wrap section offers" aria-labelledby="offers-title">
-      <h2 id="offers-title" class="section__title">{z.offersTitle}</h2>
+      <div class="offers__head">
+        <h2 id="offers-title" class="section__title">{z.offersTitle}</h2>
+        <a class="link-arrow" href={productsIndex}>{z.allProducts}<span aria-hidden="true"> →</span></a>
+      </div>
       <ol role="list" class="offers__list">
         {co.products.map((p, i) => (
           <li class={`offer offer--${i + 1}`}>
@@ -103,11 +119,11 @@ const lead = lang === 'de' ? 'Deutsch lernen' : 'Learning German';
 
     <section class="wrap section reach" aria-labelledby="reach-title">
       <div class="section__intro">
-        <h2 id="reach-title" class="section__title">{z.contactTitle}</h2>
+        <h2 id="reach-title" class="section__title">{z.reach(co.name)}</h2>
       </div>
       <div class="reach__body">
-        <p class="section__lead">{z.contactText}</p>
-        <a class="link-arrow" href={`${home}#kontakt`}>{z.toContact}<span aria-hidden="true"> →</span></a>
+        <p class="section__lead">{copy.reachText}</p>
+        <a class="link-arrow" href={route('contact', lang)}>{z.toContact}<span aria-hidden="true"> →</span></a>
       </div>
     </section>
 
@@ -116,11 +132,11 @@ const lead = lang === 'de' ? 'Deutsch lernen' : 'Learning German';
       <ul role="list" class="siblings__list">
         {siblings.map((c) => (
           <li>
-            <a href={`${home}#${c.id}`}>
+            <a href={companyHref(c, lang)}>
               <span class="siblings__num">{c.number}</span>
               <span class="siblings__name">{c.name}</span>
               <span class="siblings__field">{c.field[lang]}</span>
-              <span class="siblings__go">{z.showInTree}<span aria-hidden="true"> →</span></span>
+              <span class="siblings__go">{z.toPage}<span aria-hidden="true"> →</span></span>
             </a>
           </li>
         ))}

@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactForm from './ContactForm.astro';
+import Pending from './Pending.astro';
+import { companies, routes, t, type Lang } from '../lib/site';
+import { contactPage } from '../lib/copy';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const c = contactPage[lang];
+const direct = companies.flatMap((co) => co.products.filter((p) => p.url && p.status === 'live').map((p) => ({ ...p, company: co })));
+---
+<Base title={c.title} description={c.description} lang={lang} current="contact" alternate={routes.contact[lang === 'de' ? 'en' : 'de']}>
+  <main id="inhalt" tabindex="-1">
+    <header class="wrap pagehero pagehero--compact">
+      <p class="runninghead"><span>{c.runningHead}</span><span>Exzellent Gruppe</span></p>
+      <div class="pagehero__grid">
+        <h1 class="pagehero__title">{c.h1}</h1>
+        <div class="pagehero__aside"><p class="pagehero__lede">{c.lede}</p></div>
+      </div>
+    </header>
+
+    <section class="wrap section contact contact--page" aria-labelledby="form-title">
+      <div class="section__intro">
+        <h2 id="form-title" class="section__title">{s.contact.title}</h2>
+        <h3 class="contact__subhead">{c.detailsTitle}</h3>
+        <dl class="ledger ledger--tight">
+          <div class="ledger__row"><dt>{c.details.post}</dt><dd><Pending label={c.details.post} lang={lang} /></dd></div>
+          <div class="ledger__row"><dt>{c.details.email}</dt><dd><Pending label={c.details.email} lang={lang} /></dd></div>
+          <div class="ledger__row"><dt>{c.details.phone}</dt><dd><Pending label={c.details.phone} lang={lang} /></dd></div>
+        </dl>
+      </div>
+      <ContactForm lang={lang} />
+    </section>
+
+    <section class="wrap section split" aria-labelledby="direct-title">
+      <div class="section__intro">
+        <h2 id="direct-title" class="section__title">{c.directTitle}</h2>
+        <p class="section__lead">{c.directLead}</p>
+      </div>
+      <ul class="directory split__body" role="list">
+        {direct.map((p) => (
+          <li>
+            <a href={p.url!} rel="noopener">
+              <span class="directory__name">{p.name[lang]}</span>
+              <span class="directory__company">{p.company.name}</span>
+              <span class="directory__url">{p.url!.replace('https://', '')}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> {s.opensNew}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</Base>

@@ -1,0 +1,55 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import P from '../components/Pending.astro';
+import { companies, route } from '../lib/site';
+const lang = 'de';
+const subs = companies.filter((c) => c.parent !== null);
+---
+<LegalPage lang={lang} label="Rechtliches" title="Impressum · Exzellent Gruppe" h1="Impressum"
+  description="Anbieterkennzeichnung der Exzellent Gruppe nach § 5 DDG." alternate="en/legal-notice/">
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <p>
+    Exzellent Gruppe <P label="Rechtsform" lang={lang} /><br />
+    <P label="Straße und Hausnummer" lang={lang} /><br />
+    <P label="Postleitzahl und Ort" lang={lang} />
+  </p>
+
+  <h2>Vertreten durch</h2>
+  <p><P label="Vertretungsberechtigt" lang={lang} /></p>
+
+  <h2>Kontakt</h2>
+  <dl class="ledger ledger--tight">
+    <div class="ledger__row"><dt>E-Mail</dt><dd><P label="E-Mail-Adresse" lang={lang} /></dd></div>
+    <div class="ledger__row"><dt>Telefon</dt><dd><P label="Telefonnummer" lang={lang} /></dd></div>
+    <div class="ledger__row"><dt>Formular</dt><dd><a href={route('contact', lang)}>Kontaktformular</a></dd></div>
+  </dl>
+
+  <h2>Registereintrag</h2>
+  <dl class="ledger ledger--tight">
+    <div class="ledger__row"><dt>Registergericht</dt><dd><P label="Registergericht" lang={lang} /></dd></div>
+    <div class="ledger__row"><dt>Registernummer</dt><dd><P label="HRB" lang={lang} /></dd></div>
+  </dl>
+
+  <h2>Umsatzsteuer-Identifikationsnummer</h2>
+  <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz: <P label="USt-IdNr." lang={lang} /></p>
+
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <p><P label="Name und Anschrift" lang={lang} /></p>
+
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p><P label="Erklärung zur Teilnahme an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle (§ 36 VSBG)" lang={lang} /></p>
+
+  <h2>Gesellschaften der Gruppe</h2>
+  <p>Die Gesellschaften der Gruppe haben eigene Angaben. Sie stehen hier, sobald sie vorliegen.</p>
+  {subs.map((c) => (
+    <section class="legal__company" aria-labelledby={`lc-${c.id}`}>
+      <h3 id={`lc-${c.id}`}>{c.name} <span class="legal__domain">{c.domain}</span></h3>
+      <dl class="ledger ledger--tight">
+        <div class="ledger__row"><dt>Rechtsform und Sitz</dt><dd><P label="Rechtsform und Anschrift" lang={lang} /></dd></div>
+        <div class="ledger__row"><dt>Vertreten durch</dt><dd><P label="Vertretungsberechtigt" lang={lang} /></dd></div>
+        <div class="ledger__row"><dt>Registereintrag</dt><dd><P label="Registergericht und HRB" lang={lang} /></dd></div>
+        <div class="ledger__row"><dt>USt-IdNr.</dt><dd><P label="USt-IdNr." lang={lang} /></dd></div>
+      </dl>
+    </section>
+  ))}
+</LegalPage>

@@ -3,7 +3,7 @@ import data from '../data/companies.json';
 export type Lang = 'de' | 'en';
 export type Status = 'live' | 'development' | 'planned';
 export type Text = { de: string; en: string };
-export interface Product { id: string; name: Text; summary: Text; status: Status | string; url: string | null }
+export interface Product { id: string; name: Text; summary: Text; status: Status | string; url: string | null; audiences: string[] }
 export interface Company {
   id: string; parent: string | null; number: string; name: string; domain: string; url: string;
   page: Text | null; field: Text; summary: Text; products: Product[];
@@ -11,6 +11,8 @@ export interface Company {
 
 export const companies = data.companies as Company[];
 export const asOf = data.asOf as Text;
+/** Who a product is for. Our reading, still to be confirmed by the owner (see TODO-OWNER.md). */
+export const audiences = data.audiences as Record<string, Text>;
 export const root = companies.find((c) => c.parent === null)!;
 export const childrenOf = (id: string) => companies.filter((c) => c.parent === id);
 export const byId = (id: string) => companies.find((c) => c.id === id)!;
@@ -32,7 +34,34 @@ export function href(path = ''): string {
 
 export const homePath = (lang: Lang) => (lang === 'de' ? '' : 'en/');
 
-/** Web3Forms access key: replace the placeholder once the owner has created the form (see TODO-OWNER.md). */
+/** Every top-level page, by language. Paths are relative to the base; build links with route() or href(). */
+export const routes = {
+  home: { de: '', en: 'en/' },
+  about: { de: 'unternehmen/', en: 'en/about/' },
+  products: { de: 'produkte/', en: 'en/products/' },
+  careers: { de: 'karriere/', en: 'en/careers/' },
+  news: { de: 'presse/', en: 'en/news/' },
+  contact: { de: 'kontakt/', en: 'en/contact/' },
+  impressum: { de: 'impressum/', en: 'en/legal-notice/' },
+  privacy: { de: 'datenschutz/', en: 'en/privacy/' },
+} as const satisfies Record<string, Record<Lang, string>>;
+export type RouteKey = keyof typeof routes;
+export const route = (key: RouteKey, lang: Lang) => href(routes[key][lang]);
+
+/** Anchor on the About page where the companies are listed. */
+export const companiesAnchor: Record<Lang, string> = { de: 'gesellschaften', en: 'companies' };
+/** Link to a company's own page, or to the company list on the About page if it has none. */
+export const companyHref = (c: Company, lang: Lang) =>
+  c.page ? href(c.page[lang]) : `${route('about', lang)}#${companiesAnchor[lang]}`;
+
+/** Main navigation, in order. */
+export const navOrder = ['about', 'companies', 'products', 'careers', 'news', 'contact'] as const;
+export type NavKey = (typeof navOrder)[number];
+export const navHref = (key: NavKey, lang: Lang) =>
+  key === 'companies' ? `${route('about', lang)}#${companiesAnchor[lang]}` : route(key, lang);
+
+/** Web3Forms access key: replace the placeholder once the owner has created the form (see TODO-OWNER.md).
+ *  Used by the contact form and by the speculative-application form on the careers page. */
 export const WEB3FORMS_KEY = 'WEB3FORMS_ACCESS_KEY_PLACEHOLDER';
 
 export const statusGlyph: Record<string, string> = { live: '●', development: '◐', planned: '○' };
@@ -40,7 +69,7 @@ export const statusGlyph: Record<string, string> = { live: '●', development: '
 export const t = {
   de: {
     skip: 'Zum Inhalt springen',
-    nav: { label: 'Hauptnavigation', group: 'Die Gruppe', structure: 'Struktur', zellingo: 'Zellingo', contact: 'Kontakt' },
+    nav: { label: 'Hauptnavigation', menu: 'Menü', about: 'Unternehmen', companies: 'Gesellschaften', products: 'Produkte', careers: 'Karriere', news: 'Presse', contact: 'Kontakt' },
     langSwitch: { label: 'English', short: 'EN', hreflang: 'en' },
     status: { live: 'In Betrieb', development: 'In Entwicklung', planned: 'In Planung' } as Record<string, string>,
     company: 'Gesellschaft',
@@ -48,6 +77,7 @@ export const t = {
     companyPage: 'Zur Unternehmensseite',
     opensNew: '(öffnet extern)',
     asOfLabel: 'Stand',
+    pending: 'folgt',
     home: {
       title: 'Exzellent Gruppe: Sprache, Bildung und Raumfahrt',
       description: 'Die Exzellent Gruppe ist die Muttergesellschaft von Exzellent, Zellingo und der RRR Gruppe. Hier finden Sie, was die Gruppe betreibt und wie Sie sie erreichen.',
@@ -67,9 +97,9 @@ export const t = {
       readersLead: 'Diese Seite richtet sich an Partner, Banken, Presse und Menschen, die bei uns arbeiten möchten. Für jede Gruppe gilt derzeit:',
       readers: [
         { term: 'Partner', text: 'Sie möchten mit einer unserer Gesellschaften zusammenarbeiten? Schreiben Sie uns. Wir leiten Ihre Anfrage an die richtige Stelle weiter.', link: '#kontakt', linkText: 'Anfrage senden' },
-        { term: 'Banken und Investoren', text: 'Registerangaben, Sitz und Vertretung der Gesellschaften ergänzen wir im Impressum, sobald sie vollständig vorliegen.', link: 'https://exzellentgruppe.de/impressum', linkText: 'Impressum' },
-        { term: 'Presse', text: 'Eine Pressemappe mit Logos und Unternehmensprofil ist in Vorbereitung. Bis dahin beantworten wir Anfragen direkt.', link: '#kontakt', linkText: 'Presseanfrage' },
-        { term: 'Bewerbung', text: 'Offene Stellen veröffentlichen wir auf einer Karriereseite, die gerade entsteht. Initiativbewerbungen nehmen wir gern über das Kontaktformular entgegen.', link: '#kontakt', linkText: 'Initiativ bewerben' },
+        { term: 'Banken und Investoren', text: 'Registerangaben, Sitz und Vertretung der Gesellschaften ergänzen wir im Impressum, sobald sie vollständig vorliegen.', link: 'impressum', linkText: 'Impressum' },
+        { term: 'Presse', text: 'Eine Pressemappe mit Logos und Unternehmensprofil ist in Vorbereitung. Bis dahin beantworten wir Anfragen direkt.', link: 'news', linkText: 'News und Presse' },
+        { term: 'Bewerbung', text: 'Offene Stellen veröffentlichen wir auf der Karriereseite. Dort können Sie sich auch initiativ bewerben.', link: 'careers', linkText: 'Zur Karriereseite' },
       ],
     },
     contact: {
@@ -87,40 +117,24 @@ export const t = {
       fail: 'Das hat nicht geklappt. Bitte versuchen Sie es später erneut.',
       required: 'Pflichtfeld',
     },
-    zellingo: {
-      title: 'Zellingo: Sprachlabore der Exzellent Gruppe',
-      description: 'Zellingo bündelt die Sprachangebote von Exzellent: Sprachwerk-Deutschkurse, das Sprach Café und Sprachspiele.',
+    co: {
       crumbs: 'Brotkrumen',
       companies: 'Gesellschaften',
-      lede: 'Die Sprachlabore der Gruppe. Hier lernt man Deutsch im Kurs, im Gespräch und im Spiel.',
       position: 'Stellung in der Gruppe',
       factsTitle: 'Steckbrief',
-      facts: { website: 'Website', parent: 'Gehört zu', field: 'Bereich', offers: 'Angebote', seat: 'Sitz', founded: 'Gegründet', contact: 'Ansprechpartner' },
+      facts: { website: 'Website', parent: 'Gehört zu', children: 'Dazu gehört', field: 'Bereich', offers: 'Angebote', seat: 'Sitz', founded: 'Gegründet', contact: 'Ansprechpartner' },
       pending: 'Angabe folgt',
-      whatTitle: 'Was Zellingo macht',
-      what: [
-        'Zellingo ist die Marke, unter der Exzellent alle Sprachlabore zusammenführt. Ein Sprachlabor ist bei uns ein Ort, an dem Sprache geübt wird, nicht nur erklärt.',
-        'Drei Wege führen dorthin: der strukturierte Kurs bei Sprachwerk, der offene Abend im Sprach Café und kurze Spiele, die zwischendurch wiederholen, was im Kurs gelernt wurde.',
-      ],
       offersTitle: 'Angebote',
-      courseFacts: [
-        ['Stufen', 'A1 bis C1'],
-        ['Umfang', '40 Stunden je Teilstufe, 80 Stunden je Niveau'],
-        ['Abendkurs', '2 × 2 Stunden pro Woche'],
-        ['Wochenendkurs', '2 × 3 Stunden pro Woche'],
-      ],
-      cafeFacts: [['Orte', 'Berlin und Cottbus'], ['Eintritt', 'kostenlos']],
-      gamesFacts: [['Stufen', 'A1 bis B2']],
+      allProducts: 'Im Produktindex ansehen',
       siblingsTitle: 'Weitere Gesellschaften der Gruppe',
-      showInTree: 'In der Struktur zeigen',
-      contactTitle: 'Zellingo erreichen',
-      contactText: 'Für Kurse und Termine wenden Sie sich direkt an Sprachwerk oder das Sprach Café. Für alles andere nutzen Sie das Kontaktformular der Gruppe.',
+      toPage: 'Zur Unternehmensseite',
+      reach: (name: string) => `${name} erreichen`,
       toContact: 'Zum Kontaktformular',
     },
   },
   en: {
     skip: 'Skip to content',
-    nav: { label: 'Main navigation', group: 'The group', structure: 'Structure', zellingo: 'Zellingo', contact: 'Contact' },
+    nav: { label: 'Main navigation', menu: 'Menu', about: 'About', companies: 'Companies', products: 'Products', careers: 'Careers', news: 'News', contact: 'Contact' },
     langSwitch: { label: 'Deutsch', short: 'DE', hreflang: 'de' },
     status: { live: 'Running', development: 'In development', planned: 'Planned' } as Record<string, string>,
     company: 'Company',
@@ -128,6 +142,7 @@ export const t = {
     companyPage: 'Company page',
     opensNew: '(external)',
     asOfLabel: 'As of',
+    pending: 'to follow',
     home: {
       title: 'Exzellent Gruppe: language, education and space',
       description: 'Exzellent Gruppe is the parent company of Exzellent, Zellingo and RRR Gruppe. See what the group runs and how to reach it.',
@@ -147,9 +162,9 @@ export const t = {
       readersLead: 'This site is for partners, banks, the press and people who would like to work with us. For each, this is where things stand:',
       readers: [
         { term: 'Partners', text: 'Would you like to work with one of our companies? Write to us and we will pass your request to the right people.', link: '#kontakt', linkText: 'Send a request' },
-        { term: 'Banks and investors', text: 'Registration details, registered office and representatives will be added to the legal notice as soon as they are complete.', link: 'https://exzellentgruppe.de/impressum', linkText: 'Legal notice' },
-        { term: 'Press', text: 'A press kit with logos and a company profile is being prepared. Until then we answer requests directly.', link: '#kontakt', linkText: 'Press enquiry' },
-        { term: 'Careers', text: 'Open roles will be listed on a careers page that is being built. Speculative applications are welcome through the contact form.', link: '#kontakt', linkText: 'Apply speculatively' },
+        { term: 'Banks and investors', text: 'Registration details, registered office and representatives will be added to the legal notice as soon as they are complete.', link: 'impressum', linkText: 'Legal notice' },
+        { term: 'Press', text: 'A press kit with logos and a company profile is being prepared. Until then we answer requests directly.', link: 'news', linkText: 'News and press' },
+        { term: 'Careers', text: 'Open roles are listed on the careers page, where you can also send a speculative application.', link: 'careers', linkText: 'Go to careers' },
       ],
     },
     contact: {
@@ -167,34 +182,18 @@ export const t = {
       fail: 'That did not work. Please try again later.',
       required: 'required',
     },
-    zellingo: {
-      title: 'Zellingo: the language labs of Exzellent Gruppe',
-      description: 'Zellingo brings Exzellent\'s language offers together: Sprachwerk German courses, Sprach Café and language games.',
+    co: {
       crumbs: 'Breadcrumb',
       companies: 'Companies',
-      lede: 'The group\'s language labs. Learn German in class, in conversation and at play.',
       position: 'Place in the group',
       factsTitle: 'Fact sheet',
-      facts: { website: 'Website', parent: 'Part of', field: 'Field', offers: 'Offers', seat: 'Registered office', founded: 'Founded', contact: 'Contact person' },
+      facts: { website: 'Website', parent: 'Part of', children: 'Includes', field: 'Field', offers: 'Offers', seat: 'Registered office', founded: 'Founded', contact: 'Contact person' },
       pending: 'to follow',
-      whatTitle: 'What Zellingo does',
-      what: [
-        'Zellingo is the brand under which Exzellent brings all its language labs together. To us, a language lab is a place where language is practised, not only explained.',
-        'There are three ways in: the structured course at Sprachwerk, the open evening at Sprach Café, and short games that revisit what was learned in class.',
-      ],
       offersTitle: 'Offers',
-      courseFacts: [
-        ['Levels', 'A1 to C1'],
-        ['Length', '40 hours per sub-level, 80 hours per level'],
-        ['Evening course', '2 × 2 hours a week'],
-        ['Weekend course', '2 × 3 hours a week'],
-      ],
-      cafeFacts: [['Cities', 'Berlin and Cottbus'], ['Entry', 'free']],
-      gamesFacts: [['Levels', 'A1 to B2']],
+      allProducts: 'See them in the product index',
       siblingsTitle: 'Other companies in the group',
-      showInTree: 'Show in the structure',
-      contactTitle: 'Reaching Zellingo',
-      contactText: 'For courses and dates, contact Sprachwerk or Sprach Café directly. For anything else, use the group\'s contact form.',
+      toPage: 'Company page',
+      reach: (name: string) => `Reaching ${name}`,
       toContact: 'Go to the contact form',
     },
   },

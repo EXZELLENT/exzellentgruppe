@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import Pending from './Pending.astro';
+import { asOf, companies, companiesAnchor, companyHref, childrenOf, root, href, homePath, route, routes, t, statusGlyph, type Lang } from '../lib/site';
+import { about } from '../lib/copy';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const a = about[lang];
+const listed = companies.filter((c) => c.parent !== null);
+const all = listed.flatMap((c) => c.products);
+const live = all.filter((p) => p.status === 'live').length;
+const depth = (id: string): number => { const c = companies.find((x) => x.id === id)!; return c.parent ? 1 + depth(c.parent) : 0; };
+const home = href(homePath(lang));
+const statuses = ['live', 'development', 'planned'] as const;
+---
+<Base title={a.title} description={a.description} lang={lang} current="about" alternate={routes.about[lang === 'de' ? 'en' : 'de']}>
+  <main id="inhalt" tabindex="-1">
+    <header class="wrap pagehero">
+      <p class="runninghead"><span>{a.runningHead}</span><span>{s.asOfLabel} {asOf[lang]}</span></p>
+      <div class="pagehero__grid">
+        <h1 class="pagehero__title"><span class="line">{a.h1a}</span> <span class="line"><em>{a.h1b}</em></span></h1>
+        <div class="pagehero__aside">
+          <p class="pagehero__lede">{a.lede}</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="wrap section split split--double" aria-labelledby="mission-title">
+      <div class="section__intro">
+        <h2 id="mission-title" class="section__title">{a.missionTitle}</h2>
+      </div>
+      <div class="split__body prose">
+        {a.mission.map((p, i) => <p class={i === 0 ? 'prose__lede' : undefined}>{p}</p>)}
+        <Pending label={a.missionPending} lang={lang} block />
+      </div>
+    </section>
+
+    <section class="wrap section split" aria-labelledby="values-title">
+      <div class="section__intro">
+        <h2 id="values-title" class="section__title">{a.valuesTitle}</h2>
+      </div>
+      <div class="split__body prose">
+        <p>{a.valuesText}</p>
+        <Pending label={a.valuesPending} lang={lang} block />
+      </div>
+    </section>
+
+    <section id={companiesAnchor[lang]} class="wrap section registry-section" aria-labelledby="structure-title" tabindex="-1">
+      <div class="registry-section__head">
+        <h2 id="structure-title" class="section__title">{a.structureTitle}</h2>
+        <p class="section__lead">{a.structureLead}</p>
+        <p class="registry-section__note">{a.structureNote} <a class="link-arrow" href={`${home}#struktur`}>{a.toTree}<span aria-hidden="true"> →</span></a></p>
+      </div>
+      <ol class="registry" role="list">
+        <li class="registry__row registry__row--root">
+          <div class="registry__id"><span class="registry__name">{root.name}</span><span class="registry__field">{root.field[lang]}</span></div>
+          <p class="registry__summary">{root.summary[lang]}</p>
+          <p class="registry__meta">{a.holds} {childrenOf(root.id).map((k) => k.name).join(', ')}</p>
+        </li>
+        {listed.map((c) => (
+          <li class={`registry__row registry__row--d${depth(c.id)}`}>
+            <div class="registry__id">
+              <span class="registry__num">{c.number}</span>
+              <a class="registry__name" href={companyHref(c, lang)}>{c.name}</a>
+              <span class="registry__field">{c.field[lang]}</span>
+            </div>
+            <p class="registry__summary">{c.summary[lang]}</p>
+            <div class="registry__meta">
+              <p class="registry__count">
+                {a.productsOf(c.products.length)}:
+                {statuses.filter((st) => c.products.some((p) => p.status === st)).map((st) => (
+                  <span class="registry__stat"><span class={`glyph glyph--${st}`} aria-hidden="true">{statusGlyph[st]}</span> {c.products.filter((p) => p.status === st).length} {s.status[st]}</span>
+                ))}
+              </p>
+              <a class="link-out" href={c.url} rel="noopener">{c.domain}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> {s.opensNew}</span></a>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="wrap section split" aria-labelledby="open-title">
+      <div class="section__intro">
+        <h2 id="open-title" class="section__title">{a.openTitle}</h2>
+        <p class="section__lead">{a.openLead}</p>
+      </div>
+      <dl class="ledger split__body">
+        <div class="ledger__row"><dt>{a.facts.name}</dt><dd>{root.name}</dd></div>
+        <div class="ledger__row"><dt>{a.facts.companies}</dt><dd>{listed.map((c) => c.name).join(', ')}</dd></div>
+        <div class="ledger__row"><dt>{a.facts.products}</dt><dd>{a.productsCount(live, all.length)} · <a href={route('products', lang)}>{s.nav.products}</a></dd></div>
+        {a.open.map((o) => (
+          <div class="ledger__row">
+            <dt>{o.term}</dt>
+            <dd><Pending label={o.label} lang={lang} />{o.link && <> · <a href={route(o.link, lang)}>{o.linkText}</a></>}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </main>
+</Base>

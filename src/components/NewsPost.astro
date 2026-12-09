@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, route, t, type Lang } from '../lib/site';
+import { news } from '../lib/copy';
+import { formatDate, newsBase, type Post } from '../lib/news';
+import { render } from 'astro:content';
+interface Props { post: Post; lang: Lang }
+const { post, lang } = Astro.props;
+const n = news[lang];
+const other: Lang = lang === 'de' ? 'en' : 'de';
+const { Content } = await render(post);
+const alternate = post.data.translation ? `${newsBase[other]}${post.data.translation}/` : newsBase[other];
+---
+<Base title={`${post.data.title} · Exzellent Gruppe`} description={post.data.description} lang={lang} current="news" alternate={alternate} ogType="article">
+  <main id="inhalt" tabindex="-1">
+    <div class="wrap">
+      <nav class="crumbs" aria-label={t[lang].co.crumbs}>
+        <ol role="list">
+          <li><a href={href(lang === 'de' ? '' : 'en/')}>Exzellent Gruppe</a></li>
+          <li><a href={route('news', lang)}>{n.runningHead}</a></li>
+          <li><a href={Astro.url.pathname} aria-current="page">{post.data.title}</a></li>
+        </ol>
+      </nav>
+    </div>
+    <article class="wrap article">
+      <header class="article__head">
+        <p class="runninghead"><span>{n.runningHead}</span><span>{n.published} <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, lang)}</time></span></p>
+        <h1 class="article__title">{post.data.title}</h1>
+        <p class="article__lede">{post.data.description}</p>
+      </header>
+      <div class="article__body prose">
+        <Content />
+      </div>
+      <footer class="article__foot">
+        <a class="link-arrow" href={route('news', lang)}><span aria-hidden="true">← </span>{n.back}</a>
+        <a class="link-arrow" href={route('contact', lang)}>{t[lang].nav.contact}<span aria-hidden="true"> →</span></a>
+      </footer>
+    </article>
+  </main>
+</Base>

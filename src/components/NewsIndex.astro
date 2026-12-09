@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, route, routes, t, type Lang } from '../lib/site';
+import { news } from '../lib/copy';
+import { formatDate, postPath, postsIn } from '../lib/news';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const n = news[lang];
+const posts = await postsIn(lang);
+---
+<Base title={n.title} description={n.description} lang={lang} current="news" alternate={routes.news[lang === 'de' ? 'en' : 'de']}>
+  <main id="inhalt" tabindex="-1">
+    <header class="wrap pagehero pagehero--compact">
+      <p class="runninghead"><span>{n.runningHead}</span><span>Exzellent Gruppe</span></p>
+      <div class="pagehero__grid">
+        <h1 class="pagehero__title">{n.h1}</h1>
+        <div class="pagehero__aside"><p class="pagehero__lede">{n.lede}</p></div>
+      </div>
+    </header>
+
+    <section class="wrap section split split--double" aria-labelledby="posts-title">
+      <div class="section__intro">
+        <h2 id="posts-title" class="section__title">{n.postsTitle}</h2>
+      </div>
+      <ol class="posts split__body" role="list">
+        {posts.map((p) => (
+          <li class="post">
+            <p class="post__date"><time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date, lang)}</time></p>
+            <h3 class="post__title"><a href={href(postPath(p))}>{p.data.title}</a></h3>
+            <p class="post__desc">{p.data.description}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="wrap section split" aria-labelledby="kit-title">
+      <div class="section__intro">
+        <h2 id="kit-title" class="section__title">{n.kitTitle}</h2>
+        <p class="section__lead">{n.kitLead}</p>
+      </div>
+      <div class="split__body">
+        <dl class="kit">
+          {n.kit.map((k) => (
+            <div class="kit__row">
+              <dt class="kit__name">{k.name}</dt>
+              <dd class="kit__text">{k.text}</dd>
+              <dd class="kit__status"><span class="glyph glyph--planned" aria-hidden="true">○</span> {n.kitStatus}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="kit__contact">
+          <p>{n.kitContact}</p>
+          <a class="link-arrow" href={route('contact', lang)}>{n.toContact}<span aria-hidden="true"> →</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

@@ -1,21 +1,14 @@
 ---
-import { href, homePath, t, type Lang } from '../lib/site';
-interface Props { lang: Lang; alternate?: string; current: 'home' | 'zellingo' }
+import { href, homePath, navHref, navOrder, t, type Lang, type NavKey } from '../lib/site';
+interface Props { lang: Lang; alternate?: string; current: NavKey | 'home' | 'legal' }
 const { lang, alternate, current } = Astro.props;
 const s = t[lang];
 const home = href(homePath(lang));
-const zellingo = href(lang === 'de' ? 'unternehmen/zellingo/' : 'en/companies/zellingo/');
-const onHome = current === 'home';
-const links = [
-  { label: s.nav.group, url: onHome ? '#inhalt' : home },
-  { label: s.nav.structure, url: `${onHome ? '' : home}#struktur` },
-  { label: s.nav.zellingo, url: zellingo, current: current === 'zellingo' },
-  { label: s.nav.contact, url: `${onHome ? '' : home}#kontakt` },
-];
+const links = navOrder.map((key) => ({ key, label: s.nav[key], url: navHref(key, lang) }));
 ---
-<header class="masthead">
+<header class="masthead" data-masthead>
   <div class="wrap masthead__inner">
-    <a class="wordmark" href={home} aria-label="Exzellent Gruppe">
+    <a class="wordmark" href={home} aria-label="Exzellent Gruppe" aria-current={current === 'home' ? 'page' : undefined}>
       <svg class="wordmark__mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
         <path d="M14 4.5v6.5M14 11 6.5 17.5M14 11l7.5 6.5M6.5 17.5V24M21.5 17.5V24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
         <circle cx="14" cy="4.5" r="2.4" fill="currentColor" />
@@ -24,17 +17,44 @@ const links = [
       </svg>
       <span class="wordmark__name">Exzellent <span>Gruppe</span></span>
     </a>
-    <nav class="mainnav" aria-label={s.nav.label}>
-      <ul>
+    <!-- The menu button only appears once the script runs; without JS the list simply shows. -->
+    <button class="menubutton" type="button" aria-expanded="false" aria-controls="mainnav" hidden data-menubutton>
+      <span class="menubutton__bars" aria-hidden="true"><span></span><span></span></span>
+      {s.nav.menu}
+    </button>
+    <nav class="mainnav" id="mainnav" aria-label={s.nav.label}>
+      <ul role="list">
         {links.map((l) => (
-          <li><a href={l.url} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>
+          <li><a href={l.url} aria-current={l.key === current ? (l.key === 'companies' ? 'true' : 'page') : undefined}>{l.label}</a></li>
         ))}
       </ul>
     </nav>
-    {alternate && (
+    {alternate !== undefined && (
       <a class="langswitch" href={href(alternate)} hreflang={s.langSwitch.hreflang} lang={s.langSwitch.hreflang}>
         <span class="visually-hidden">{s.langSwitch.label}</span><span aria-hidden="true">{s.langSwitch.short}</span>
       </a>
     )}
   </div>
 </header>
+
+<script>
+  const head = document.querySelector<HTMLElement>('[data-masthead]');
+  const button = head?.querySelector<HTMLButtonElement>('[data-menubutton]');
+  if (head && button) {
+    const nav = head.querySelector<HTMLElement>('#mainnav')!;
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const set = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      head.classList.toggle('is-open', open);
+    };
+    head.classList.add('has-menu');
+    button.hidden = false;
+    button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+    head.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && head.classList.contains('is-open')) { set(false); button.focus(); }
+    });
+    // Close after following an in-page link (e.g. the companies anchor on the About page).
+    nav.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) set(false); });
+    wide.addEventListener('change', () => set(false));
+  }
+</script>
