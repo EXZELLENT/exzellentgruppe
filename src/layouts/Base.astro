@@ -1,12 +1,22 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
-import '@fontsource-variable/newsreader';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
 import '../family/family.css';
 import '../family/gruppe.css';
+import '../styles/site.css';
 import footer from '../family/footer.json';
-interface Props { title: string; description?: string; lang?: 'de' | 'en' }
-const { title, description = '', lang = 'de' } = Astro.props;
+import SiteHeader from '../components/SiteHeader.astro';
+import { href, t } from '../lib/site';
+interface Props {
+  title: string; description?: string; lang?: 'de' | 'en';
+  /** Path of this page in the other language, relative to the base (e.g. 'en/'). */
+  alternate?: string;
+  current?: 'home' | 'zellingo';
+}
+const { title, description = '', lang = 'de', alternate, current = 'home' } = Astro.props;
 const f = footer[lang];
+const other = lang === 'de' ? 'en' : 'de';
 ---
 <!doctype html>
 <html lang={lang}>
@@ -15,8 +25,16 @@ const f = footer[lang];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#F5F2EC" />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    {alternate && <link rel="alternate" hreflang={other} href={href(alternate)} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_GB'} />
   </head>
   <body>
+    <a class="skip" href="#inhalt">{t[lang].skip}</a>
+    <SiteHeader lang={lang} alternate={alternate} current={current} />
     <slot />
     <footer class="wrap family-footer">
       <p>{f.partOf}</p>

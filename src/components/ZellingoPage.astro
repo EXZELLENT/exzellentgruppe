@@ -1,0 +1,130 @@
+---
+import Base from '../layouts/Base.astro';
+import { byId, companies, pathTo, href, homePath, t, statusGlyph, type Lang } from '../lib/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const z = s.zellingo;
+const co = byId('zellingo');
+const chain = pathTo('zellingo');
+const parent = byId(co.parent!);
+const home = href(homePath(lang));
+const siblings = companies.filter((c) => c.parent !== null && c.id !== co.id);
+const factsFor: Record<string, string[][]> = { sprachwerk: z.courseFacts, sprachcafe: z.cafeFacts, 'sprachwerk-games': z.gamesFacts };
+const ways = lang === 'de' ? ['im Kurs,', 'im Gespräch,', 'im Spiel.'] : ['in class,', 'in conversation,', 'at play.'];
+const lead = lang === 'de' ? 'Deutsch lernen' : 'Learning German';
+---
+<Base title={z.title} description={z.description} lang={lang} current="zellingo"
+      alternate={co.page![lang === 'de' ? 'en' : 'de']}>
+  <main id="inhalt" tabindex="-1">
+    <div class="wrap">
+      <nav class="crumbs" aria-label={z.crumbs}>
+        <ol role="list">
+          <li><a href={home}>Exzellent Gruppe</a></li>
+          <li><a href={`${home}#struktur`}>{z.companies}</a></li>
+          <li><a href={href(co.page![lang])} aria-current="page">{co.name}</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <header class="wrap cohero">
+      <p class="runninghead">
+        <span>{s.company} {co.number} · {co.field[lang]}</span>
+        <a class="link-out" href={co.url} rel="noopener">{co.domain}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> {s.opensNew}</span></a>
+      </p>
+      <div class="cohero__grid">
+        <div>
+          <h1 class="cohero__title">{co.name}</h1>
+          <p class="cohero__ways">
+            <span class="visually-hidden">{lead} {ways.join(' ')}</span>
+            <span class="cohero__waylead" aria-hidden="true">{lead}</span>
+            {ways.map((w, i) => <span class={`cohero__way cohero__way--${i + 1}`} aria-hidden="true"><span class="cohero__waynum">{i + 1}</span>{w}</span>)}
+          </p>
+        </div>
+        <aside class="lineage" aria-labelledby="lineage-title">
+          <h2 id="lineage-title" class="lineage__title">{z.position}</h2>
+          <ol role="list" class="lineage__list">
+            {chain.map((c, i) => (
+              <li class={`lineage__item${c.id === co.id ? ' is-here' : ''}`} style={`--i:${i}`}>
+                {c.id === co.id
+                  ? <span aria-current="page"><span class="lineage__num">{c.number}</span>{c.name}</span>
+                  : <a href={`${home}#${c.id}`}>{c.number && <span class="lineage__num">{c.number}</span>}{c.name}</a>}
+                <span class="lineage__field">{c.field[lang]}</span>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      </div>
+    </header>
+
+    <section class="wrap section about" aria-labelledby="what-title">
+      <div class="about__text">
+        <h2 id="what-title" class="section__title">{z.whatTitle}</h2>
+        <p class="about__lede">{co.summary[lang]}</p>
+        {z.what.map((p) => <p>{p}</p>)}
+      </div>
+      <aside class="factsheet" aria-labelledby="facts-title">
+        <h2 id="facts-title" class="factsheet__title">{z.factsTitle}</h2>
+        <dl>
+          <div><dt>{z.facts.website}</dt><dd><a href={co.url} rel="noopener">{co.domain}</a></dd></div>
+          <div><dt>{z.facts.parent}</dt><dd><a href={`${home}#${parent.id}`}>{parent.name}</a>, {chain[0].name}</dd></div>
+          <div><dt>{z.facts.field}</dt><dd>{co.field[lang]}</dd></div>
+          <div><dt>{z.facts.offers}</dt><dd>{co.products.map((p) => p.name[lang]).join(', ')}</dd></div>
+          <div><dt>{z.facts.seat}</dt><dd class="is-pending">{z.pending}</dd></div>
+          <div><dt>{z.facts.founded}</dt><dd class="is-pending">{z.pending}</dd></div>
+          <div><dt>{z.facts.contact}</dt><dd class="is-pending">{z.pending}</dd></div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="wrap section offers" aria-labelledby="offers-title">
+      <h2 id="offers-title" class="section__title">{z.offersTitle}</h2>
+      <ol role="list" class="offers__list">
+        {co.products.map((p, i) => (
+          <li class={`offer offer--${i + 1}`}>
+            <p class="offer__num" aria-hidden="true">{i + 1}</p>
+            <div class="offer__body">
+              <h3 id={`offer-${p.id}`} class="offer__name">{p.name[lang]}</h3>
+              <p class="offer__status"><span class={`glyph glyph--${p.status}`} aria-hidden="true">{statusGlyph[p.status]}</span> {s.status[p.status]}</p>
+              <p class="offer__summary">{p.summary[lang]}</p>
+              {factsFor[p.id] && (
+                <dl class="offer__facts">
+                  {factsFor[p.id].map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+                </dl>
+              )}
+              {p.url && (
+                <a class="link-out offer__link" href={p.url} rel="noopener">{p.url.replace('https://', '')}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> {s.opensNew}</span></a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="wrap section reach" aria-labelledby="reach-title">
+      <div class="section__intro">
+        <h2 id="reach-title" class="section__title">{z.contactTitle}</h2>
+      </div>
+      <div class="reach__body">
+        <p class="section__lead">{z.contactText}</p>
+        <a class="link-arrow" href={`${home}#kontakt`}>{z.toContact}<span aria-hidden="true"> →</span></a>
+      </div>
+    </section>
+
+    <section class="wrap section siblings" aria-labelledby="siblings-title">
+      <h2 id="siblings-title" class="section__title">{z.siblingsTitle}</h2>
+      <ul role="list" class="siblings__list">
+        {siblings.map((c) => (
+          <li>
+            <a href={`${home}#${c.id}`}>
+              <span class="siblings__num">{c.number}</span>
+              <span class="siblings__name">{c.name}</span>
+              <span class="siblings__field">{c.field[lang]}</span>
+              <span class="siblings__go">{z.showInTree}<span aria-hidden="true"> →</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</Base>

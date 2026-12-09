@@ -1,0 +1,148 @@
+{
+  "_note": "Single source for the group tree and the company pages. Products and statuses are still being confirmed by the owner (see TODO-OWNER.md). status: live | development | planned. url: null when there is no public address yet.",
+  "asOf": { "de": "Dezember 2026", "en": "December 2026" },
+  "companies": [
+    {
+      "id": "exzellent-gruppe",
+      "parent": null,
+      "number": "",
+      "name": "Exzellent Gruppe",
+      "domain": "exzellentgruppe.de",
+      "url": "https://exzellentgruppe.de",
+      "page": null,
+      "field": { "de": "Muttergesellschaft", "en": "Parent company" },
+      "summary": {
+        "de": "Die Exzellent Gruppe ist die Muttergesellschaft. Ihr gehören Exzellent, das Bildungsunternehmen mit der Lern-App, und die RRR Gruppe, die Programme zur Erforschung des Weltraums aufbaut.",
+        "en": "Exzellent Gruppe is the parent company. It owns Exzellent, the education business behind the learning app, and RRR Gruppe, which is building programmes in space exploration."
+      },
+      "products": []
+    },
+    {
+      "id": "exzellent",
+      "parent": "exzellent-gruppe",
+      "number": "1",
+      "name": "Exzellent",
+      "domain": "exzellent.co",
+      "url": "https://exzellent.co",
+      "page": null,
+      "field": { "de": "Bildung und Lern-App", "en": "Education and learning app" },
+      "summary": {
+        "de": "Exzellent ist das Bildungsunternehmen der Gruppe. Es betreibt die Lern-App, entwickelt Werkzeuge für Lernende, Lehrende und das eigene Team und führt Zellingo, die Marke für Sprachlabore.",
+        "en": "Exzellent is the group's education business. It runs the learning app, builds tools for learners, teachers and its own team, and runs Zellingo, the brand for language labs."
+      },
+      "products": [
+        {
+          "id": "exzellent-app",
+          "name": { "de": "Exzellent App", "en": "Exzellent app" },
+          "summary": { "de": "Die Lern-App von Exzellent.", "en": "Exzellent's learning app." },
+          "status": "live",
+          "url": "https://exzellent.co"
+        },
+        {
+          "id": "exzellent-hub",
+          "name": { "de": "Exzellent Hub", "en": "Exzellent Hub" },
+          "summary": { "de": "Ein Arbeitsplatz für Kundenbeziehungen, Aufgaben und Chat.", "en": "One workspace for customer relations, tasks and chat." },
+          "status": "development",
+          "url": null
+        },
+        {
+          "id": "aptitude-test",
+          "name": { "de": "Eignungstest für Bewerber", "en": "Candidate aptitude test" },
+          "summary": { "de": "Ein Eignungstest für Bewerberinnen und Bewerber, nach Anmeldung.", "en": "An aptitude test for candidates, behind sign-in." },
+          "status": "development",
+          "url": null
+        },
+        {
+          "id": "expats-arrival",
+          "name": { "de": "Ankommen und Residences", "en": "Expats arrival and Residences" },
+          "summary": { "de": "Hilfe beim Ankommen in Deutschland und Wohnen für Neuankömmlinge.", "en": "Help with arriving in Germany, and housing for newcomers." },
+          "status": "planned",
+          "url": null
+        }
+      ]
+    },
+    {
+      "id": "zellingo",
+      "parent": "exzellent",
+      "number": "1.1",
+      "name": "Zellingo",
+      "domain": "zellingo.com",
+      "url": "https://zellingo.com",
+      "page": { "de": "unternehmen/zellingo/", "en": "en/companies/zellingo/" },
+      "field": { "de": "Sprachlabore", "en": "Language labs" },
+      "summary": {
+        "de": "Zellingo bündelt die Sprachangebote von Exzellent: Deutschkurse bei Sprachwerk, offene Gesprächsabende im Sprach Café und Sprachspiele, die gerade entstehen.",
+        "en": "Zellingo brings Exzellent's language offers together: German courses at Sprachwerk, open conversation evenings at Sprach Café, and language games now in the making."
+      },
+      "products": [
+        {
+          "id": "sprachwerk",
+          "name": { "de": "Sprachwerk", "en": "Sprachwerk" },
+          "summary": {
+            "de": "Live-Deutschkurse von A1 bis C1 mit Blick auf die telc-Prüfung. Jede Teilstufe umfasst 40 Stunden Unterricht, abends unter der Woche oder als Intensivkurs am Wochenende.",
+            "en": "Live German courses from A1 to C1, aimed at the telc exam. Each sub-level is 40 hours of class, on weekday evenings or as a weekend intensive."
+          },
+          "status": "live",
+          "url": "https://sprachwerk.exzellent.co"
+        },
+        {
+          "id": "sprachcafe",
+          "name": { "de": "Sprach Café", "en": "Sprach Café" },
+          "summary": {
+            "de": "Kostenlose Gesprächsabende in Berlin und Cottbus. Hier lernt man Deutsch mit Menschen statt mit dem Lehrbuch.",
+            "en": "Free conversation evenings in Berlin and Cottbus, where you learn German with people rather than from a textbook."
+          },
+          "status": "live",
+          "url": "https://sprachcafe.exzellent.co"
+        },
+        {
+          "id": "sprachwerk-games",
+          "name": { "de": "Sprachwerk-Spiele", "en": "Sprachwerk games" },
+          "summary": {
+            "de": "Kurze Sprachspiele für die Stufen A1 bis B2.",
+            "en": "Short language games for levels A1 to B2."
+          },
+          "status": "development",
+          "url": null
+        }
+      ]
+    },
+    {
+      "id": "rrr-gruppe",
+      "parent": "exzellent-gruppe",
+      "number": "2",
+      "name": "RRR Gruppe",
+      "domain": "rrrgruppe.de",
+      "url": "https://rrrgruppe.de",
+      "page": null,
+      "field": { "de": "Raumfahrt", "en": "Space exploration" },
+      "summary": {
+        "de": "Die RRR Gruppe ist der Raumfahrtzweig der Exzellent Gruppe. Sie baut drei Programme auf: extraterrestrische Forschung, Mars und Energie.",
+        "en": "RRR Gruppe is the group's space venture. It is setting up three programmes: extraterrestrial research, Mars and energy."
+      },
+      "products": [
+        {
+          "id": "rrr-extraterrestrial",
+          "name": { "de": "Programm Extraterrestrisch", "en": "Extraterrestrial programme" },
+          "summary": { "de": "Programm zur extraterrestrischen Forschung.", "en": "Programme for extraterrestrial research." },
+          "status": "planned",
+          "url": null
+        },
+        {
+          "id": "rrr-mars",
+          "name": { "de": "Programm Mars", "en": "Mars programme" },
+          "summary": { "de": "Programm rund um den Mars.", "en": "Programme focused on Mars." },
+          "status": "planned",
+          "url": null
+        },
+        {
+          "id": "rrr-energy",
+          "name": { "de": "Programm Energie", "en": "Energy programme" },
+          "summary": { "de": "Programm zu Energie.", "en": "Programme focused on energy." },
+          "status": "planned",
+          "url": null
+        }
+      ]
+    }
+  ]
+}

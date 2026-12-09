@@ -1,0 +1,40 @@
+---
+import { companies, href, t, statusGlyph, type Company, type Lang } from '../lib/site';
+import ProductList from './ProductList.astro';
+interface Props { company: Company; lang: Lang }
+const { company: c, lang } = Astro.props;
+const s = t[lang];
+const isRoot = c.parent === null;
+const others = companies.filter((x) => x.parent !== null);
+---
+<section class={`folio${isRoot ? ' folio--root' : ''}`} id={c.id} aria-labelledby={`${c.id}-h`}>
+  <div class="folio__head">
+    <p class="folio__kicker">{isRoot ? s.home.overviewTitle : `${s.company} ${c.number}`}</p>
+    <h3 class="folio__title" id={`${c.id}-h`} tabindex="-1" data-folio-heading>{c.name}</h3>
+    <p class="folio__field">{c.field[lang]}</p>
+    <p class="folio__summary">{c.summary[lang]}</p>
+    <p class="folio__actions">
+      {c.page && (
+        <a class="link-arrow" href={href(c.page[lang])}>{s.companyPage}<span aria-hidden="true"> →</span></a>
+      )}
+      {!isRoot && (
+        <a class="link-out" href={c.url} rel="noopener">{c.domain}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> {s.opensNew}</span></a>
+      )}
+    </p>
+  </div>
+  <div class="folio__body">
+    {isRoot ? (
+      <div class="index">
+        <p class="index__lead">{s.home.overviewLead}</p>
+        {others.map((o) => (
+          <div class="index__group">
+            <h4 class="index__company"><span class="index__num">{o.number}</span> <a href={`#${o.id}`}>{o.name}</a></h4>
+            <ProductList products={o.products} lang={lang} compact />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <ProductList products={c.products} lang={lang} />
+    )}
+  </div>
+</section>
