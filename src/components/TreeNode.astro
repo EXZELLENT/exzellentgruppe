@@ -1,0 +1,70 @@
+---
+import Arrow from './Arrow.astro';
+import data from '../data/companies.json';
+import { href, type Lang } from '../i18n/links';
+interface Props { id: string; lang: Lang }
+const { id, lang } = Astro.props;
+const c = data.companies.find((x) => x.id === id)!;
+const kids = data.companies.filter((x) => x.parent === id);
+const t = {
+  de: { products: 'Produkte', holds: 'Dazu gehören', visit: 'Zur Website', page: (n: string) => `Mehr über ${n}`, ext: '(externe Website)' },
+  en: { products: 'Products', holds: 'Includes', visit: 'Visit', page: (n: string) => `More about ${n}`, ext: '(external site)' },
+}[lang];
+---
+<li class:list={['node', { 'has-kids': kids.length > 0 }]} id={c.id} data-node={c.id}>
+  <div class="node__head">
+    <h3 class="node__title">
+      <button class="node__btn" type="button" id={`node-${c.id}`} aria-expanded="true" aria-controls={`panel-${c.id}`}>
+        <span class="node__dot"></span>
+        <span class="node__name">{c.name}</span>
+        <span class="node__lead"></span>
+        <span class="node__meta"><span class="node__domain">{c.domain}</span><span class="node__sign"></span></span>
+        <span class="node__role">{c.role[lang]}</span>
+      </button>
+    </h3>
+    <div class="panel" id={`panel-${c.id}`} role="region" aria-labelledby={`node-${c.id}`}>
+      <p class="label">{c.role[lang]}</p>
+      <p class="panel__title" aria-hidden="true">{c.name}</p>
+      <p class="panel__summary">{c.summary[lang]}</p>
+      {c.products.length > 0 && (
+        <Fragment>
+          <h4 class="label">{t.products}</h4>
+          <ol class="ledger">
+            {c.products.map((p, i) => (
+              <li>
+                <span class="ledger__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="ledger__name">{p.name[lang]}</span>
+                <span class="ledger__note">{p.note[lang]}</span>
+              </li>
+            ))}
+          </ol>
+        </Fragment>
+      )}
+      {kids.length > 0 && (
+        <Fragment>
+          <h4 class="label">{t.holds}</h4>
+          <ol class="ledger">
+            {kids.map((k, i) => (
+              <li>
+                <span class="ledger__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <button class="ledger__name ledger__pick" type="button" data-select={k.id}>{k.name}</button>
+                <span class="ledger__note">{k.role[lang]}</span>
+              </li>
+            ))}
+          </ol>
+        </Fragment>
+      )}
+      {(c.url || c.page) && (
+        <p class="panel__links">
+          {c.page && <a class="link" href={href(c.page[lang])}>{t.page(c.name)}<Arrow /></a>}
+          {c.url && <a class="link" href={c.url} rel="noopener">{c.domain}<span class="vh"> {t.ext}</span><Arrow kind="out" /></a>}
+        </p>
+      )}
+    </div>
+  </div>
+  {kids.length > 0 && (
+    <ol class="kids">
+      {kids.map((k) => <Astro.self id={k.id} lang={lang} />)}
+    </ol>
+  )}
+</li>

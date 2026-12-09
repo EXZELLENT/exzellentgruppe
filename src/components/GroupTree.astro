@@ -1,0 +1,87 @@
+---
+// The signature: the group tree, drawn from src/data/companies.json.
+// Without JavaScript every company is open (a plain, complete outline).
+// With JavaScript: one company open at a time; on wide screens its panel moves to the stage beside the tree.
+import TreeNode from './TreeNode.astro';
+import data from '../data/companies.json';
+import type { Lang } from '../i18n/links';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<div class="tree" data-tree data-root={data.root}>
+  <ol class="tree__root">
+    <TreeNode id={data.root} lang={lang} />
+  </ol>
+  <div class="tree__stage" data-stage></div>
+</div>
+<script is:inline>
+  (() => {
+    const tree = document.currentScript.previousElementSibling;
+    if (!tree || !tree.matches('[data-tree]')) return;
+    const wide = window.matchMedia('(min-width: 960px)');
+    const nodes = [...tree.querySelectorAll('[data-node]')];
+    const stage = tree.querySelector('[data-stage]');
+    const parts = (n) => ({ head: n.querySelector(':scope > .node__head'), btn: document.getElementById('node-' + n.dataset.node), panel: document.getElementById('panel-' + n.dataset.node) });
+    let openId = null;
+
+    // keep the stage as tall as the tallest panel so the page below does not jump
+    const measure = () => {
+      stage.style.minHeight = '';
+      if (!wide.matches) return;
+      let max = 0;
+      for (const n of nodes) {
+        const { panel } = parts(n);
+        const was = panel.hidden;
+        panel.hidden = false;
+        max = Math.max(max, panel.offsetHeight);
+        panel.hidden = was;
+      }
+      stage.style.minHeight = max + 'px';
+    };
+    // wide: the panels sit in the stage beside the tree. narrow: each one sits under its own company.
+    const place = () => {
+      for (const n of nodes) {
+        const { head, panel } = parts(n);
+        (wide.matches ? stage : head).append(panel);
+      }
+      measure();
+    };
+    const open = (id) => {
+      openId = id;
+      for (const n of nodes) {
+        const on = n.dataset.node === id;
+        const { btn, panel } = parts(n);
+        n.classList.toggle('is-open', on);
+        btn.setAttribute('aria-expanded', String(on));
+        panel.hidden = !on;
+      }
+    };
+
+    tree.classList.add('is-enhanced');
+    for (const n of nodes) {
+      parts(n).btn.addEventListener('click', () => {
+        const id = n.dataset.node;
+        // wide: one company is always open. narrow: tapping the open one closes it.
+        open(openId === id && !wide.matches ? null : id);
+      });
+    }
+    tree.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-select]');
+      if (!b) return;
+      open(b.dataset.select);
+      const target = nodes.find((x) => x.dataset.node === b.dataset.select);
+      if (target) parts(target).btn.focus();
+    });
+    const fromHash = () => {
+      const id = location.hash.slice(1);
+      if (nodes.some((x) => x.dataset.node === id)) { open(id); return true; }
+      return false;
+    };
+    window.addEventListener('hashchange', fromHash);
+    wide.addEventListener('change', () => { place(); if (wide.matches && !openId) open(tree.dataset.root); });
+    place();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    window.addEventListener('resize', measure);
+    if (!fromHash()) open(wide.matches ? tree.dataset.root : null);
+  })();
+</script>

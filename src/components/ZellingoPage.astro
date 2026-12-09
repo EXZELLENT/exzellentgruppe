@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import Rings from './Rings.astro';
+import Arrow from './Arrow.astro';
+import data from '../data/companies.json';
+import { home, type Lang } from '../i18n/links';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const de = lang === 'de';
+const byId = Object.fromEntries(data.companies.map((c) => [c.id, c]));
+const z = byId.zellingo, parent = byId[z.parent!], root = byId[parent.parent!], rrr = byId.rrr;
+const h = home(lang);
+
+const t = de ? {
+  title: 'Zellingo: die Sprachlabore von Exzellent | Exzellent Gruppe',
+  description: 'Zellingo führt die Sprachlabore von Exzellent: Deutschkurse bei Sprachwerk, Veranstaltungen im Sprach Café und Spiele zum Deutschlernen.',
+  crumbs: ['Exzellent Gruppe', 'Gesellschaften', 'Zellingo'], crumbsLabel: 'Sie sind hier',
+  lede: 'Die Sprachlabore von Exzellent. Deutsch lernen im Kurs bei Sprachwerk und im Gespräch im Sprach Café.',
+  visit: 'zellingo.com besuchen', ext: '(externe Website)', toTree: 'Im Gruppenbaum ansehen',
+  factsLabel: 'Steckbrief',
+  facts: [['Aufgabe', 'Sprachlabore', false], ['Gehört zu', 'Exzellent', false], ['Gruppe', 'Exzellent Gruppe', false], ['Angebote', 'Sprachwerk, Sprach Café', false], ['Website', 'zellingo.com', false], ['Standorte', 'wird ergänzt', true], ['Leitung', 'wird ergänzt', true]],
+  s1: { label: 'Stellung in der Gruppe', h: 'Zwei Schritte unter dem Dach.', intro: 'Zellingo gehört zu Exzellent, und Exzellent gehört zur Exzellent Gruppe. Unter Zellingo liegen die Angebote, die Lernende tatsächlich besuchen.' },
+  s2: { label: 'Angebote', h: 'Kurs, Gespräch, Spiel.', intro: 'Drei Wege zur selben Sprache. Einzelheiten zu Stufen, Terminen und Orten folgen.' },
+  offers: [
+    { name: 'Sprachwerk', kind: 'Deutschkurse', p: 'Sprachwerk ist das Kursangebot von Zellingo. Hier lernen Menschen Deutsch im Unterricht, Schritt für Schritt und mit Lehrkräften.', pending: 'Kursstufen, Zeiten und Preise ergänzen wir, sobald sie bestätigt sind.' },
+    { name: 'Sprach Café', kind: 'Veranstaltungen', p: 'Im Sprach Café wird Deutsch gesprochen. Die Veranstaltungen bringen Lernende ins Gespräch, außerhalb des Kursraums.', pending: 'Orte und Termine ergänzen wir, sobald sie bestätigt sind.' },
+    { name: 'Sprachwerk Spiele', kind: 'Spiele zum Deutschlernen', p: 'Die Spiele gehören zu Sprachwerk und begleiten das Lernen im Kurs.', pending: 'Umfang und Zugang ergänzen wir, sobald sie bestätigt sind.' },
+  ],
+  onward: [['Darüber', parent.name, `${h}#${parent.id}`], ['Daneben in der Gruppe', rrr.name, `${h}#${rrr.id}`], ['Fragen zu Zellingo', 'Kontakt aufnehmen', `${h}#kontakt`]],
+} : {
+  title: 'Zellingo: the language labs of Exzellent | Exzellent Gruppe',
+  description: 'Zellingo runs Exzellent’s language labs: Sprachwerk German courses, Sprach Café events and games for learning German.',
+  crumbs: ['Exzellent Gruppe', 'Companies', 'Zellingo'], crumbsLabel: 'You are here',
+  lede: 'The language labs of Exzellent. Learning German in class at Sprachwerk and in conversation at Sprach Café.',
+  visit: 'Visit zellingo.com', ext: '(external site)', toTree: 'See it in the group tree',
+  factsLabel: 'At a glance',
+  facts: [['Role', 'Language labs', false], ['Part of', 'Exzellent', false], ['Group', 'Exzellent Gruppe', false], ['Offers', 'Sprachwerk, Sprach Café', false], ['Website', 'zellingo.com', false], ['Locations', 'to be added', true], ['Management', 'to be added', true]],
+  s1: { label: 'Place in the group', h: 'Two steps below the roof.', intro: 'Zellingo is part of Exzellent, and Exzellent is part of Exzellent Gruppe. Below Zellingo are the offers learners actually attend.' },
+  s2: { label: 'Offers', h: 'Class, conversation, play.', intro: 'Three ways into the same language. Levels, dates and places will follow.' },
+  offers: [
+    { name: 'Sprachwerk', kind: 'German courses', p: 'Sprachwerk is Zellingo’s course offer. People learn German in class, step by step and with teachers.', pending: 'We will add course levels, times and prices once they are confirmed.' },
+    { name: 'Sprach Café', kind: 'Events', p: 'At Sprach Café, German is spoken. The events bring learners into conversation, outside the classroom.', pending: 'We will add places and dates once they are confirmed.' },
+    { name: 'Sprachwerk games', kind: 'Games for learning German', p: 'The games belong to Sprachwerk and go alongside learning in class.', pending: 'We will add their scope and how to access them once confirmed.' },
+  ],
+  onward: [['Above', parent.name, `${h}#${parent.id}`], ['Alongside in the group', rrr.name, `${h}#${rrr.id}`], ['Questions about Zellingo', 'Get in touch', `${h}#kontakt`]],
+};
+const no = (i: number) => String(i + 1).padStart(2, '0');
+---
+<Base title={t.title} description={t.description} lang={lang} current="companies" path={z.page![lang]} altPath={z.page![de ? 'en' : 'de']}>
+  <main id="inhalt">
+    <div class="wrap">
+      <nav class="crumbs" aria-label={t.crumbsLabel}>
+        <ol>
+          <li><a href={h}>{t.crumbs[0]}</a></li>
+          <li><a href={`${h}#gruppe`}>{t.crumbs[1]}</a></li>
+          <li aria-current="page">{t.crumbs[2]}</li>
+        </ol>
+      </nav>
+
+      <section class="grid co-hero">
+        <Rings class="rings--co" rings={11} seed={4} />
+        <div class="co-hero__main">
+          <h1>Zellingo<span aria-hidden="true">.</span></h1>
+          <p class="lede">{t.lede}</p>
+          <p class="co-hero__cta">
+            <a class="btn" href={z.url} rel="noopener">{t.visit}<span class="vh"> {t.ext}</span><Arrow kind="out" /></a>
+            <a class="link" href={`${h}#${z.id}`}>{t.toTree}<Arrow /></a>
+          </p>
+        </div>
+        <div class="facts">
+          <h2 class="vh">{t.factsLabel}</h2>
+          <dl>
+            {t.facts.map(([k, v, pending]) => <div><dt>{k}</dt><dd class:list={{ pending }}>{v}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="stellung-h">
+        <div class="grid sec-head">
+          <p class="sec-head__no"><b aria-hidden="true">1</b><span class="label">{t.s1.label}</span></p>
+          <h2 id="stellung-h">{t.s1.h}</h2>
+          <p class="sec-head__intro">{t.s1.intro}</p>
+        </div>
+        <div class="grid">
+          <div class="lineage-wrap">
+            <ol class="tree lineage">
+              <li class="node has-kids">
+                <div class="node__head"><p class="node__row"><span class="node__dot"></span><span class="node__name"><a href={`${h}#${root.id}`}>{root.name}</a></span><span class="node__role">{root.role[lang]}</span></p></div>
+                <ol class="kids">
+                  <li class="node has-kids">
+                    <div class="node__head"><p class="node__row"><span class="node__dot"></span><span class="node__name"><a href={`${h}#${parent.id}`}>{parent.name}</a></span><span class="node__role">{parent.role[lang]}</span></p></div>
+                    <ol class="kids">
+                      <li class="node has-kids is-open">
+                        <div class="node__head"><p class="node__row"><span class="node__dot"></span><span class="node__name" aria-current="page">{z.name}</span><span class="node__role">{z.role[lang]}</span></p></div>
+                        <ol class="kids">
+                          {z.products.map((p) => (
+                            <li class="node leaf">
+                              <div class="node__head"><p class="node__row"><span class="node__dot"></span><span class="node__name">{p.name[lang]}</span><span class="node__note">{p.note[lang]}</span></p></div>
+                            </li>
+                          ))}
+                        </ol>
+                      </li>
+                    </ol>
+                  </li>
+                </ol>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="angebote-h">
+        <div class="grid sec-head">
+          <p class="sec-head__no"><b aria-hidden="true">2</b><span class="label">{t.s2.label}</span></p>
+          <h2 id="angebote-h">{t.s2.h}</h2>
+          <p class="sec-head__intro">{t.s2.intro}</p>
+        </div>
+        <div class="offers">
+          {t.offers.map((o, i) => (
+            <article class="grid offer">
+              <p class="offer__no" aria-hidden="true">{no(i)}</p>
+              <div class="offer__head">
+                <h3>{o.name}</h3>
+                <p class="label">{o.kind}</p>
+              </div>
+              <div class="offer__body">
+                <p>{o.p}</p>
+                <p class="offer__pending">{o.pending}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <nav class="grid onward" aria-label={de ? 'Weiter in der Gruppe' : 'Onward in the group'}>
+        {t.onward.map(([label, name, url]) => (
+          <p><span class="label">{label}</span><a class="big" href={url}>{name}<Arrow /></a></p>
+        ))}
+      </nav>
+    </div>
+  </main>
+</Base>

@@ -1,0 +1,8 @@
+---
+// Small drawn arrow: "out" for external links, "on" for internal ones. Decorative.
+interface Props { kind?: 'out' | 'on' }
+const { kind = 'on' } = Astro.props;
+---
+<svg class="arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4">
+  {kind === 'out' ? <path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" /> : <path d="M0.5 5h9M5.5 1 9.5 5l-4 4" />}
+</svg>

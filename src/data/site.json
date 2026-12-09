@@ -1,0 +1,7 @@
+{
+  "web3forms": {
+    "accessKey": "WEB3FORMS_ACCESS_KEY_PLACEHOLDER",
+    "endpoint": "https://api.web3forms.com/submit",
+    "note": "PLACEHOLDER. Replace accessKey with the real Web3Forms key (owner supplies it). While the placeholder is in place the contact form shows a notice and does not send."
+  }
+}

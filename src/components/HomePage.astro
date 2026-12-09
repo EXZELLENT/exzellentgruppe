@@ -1,0 +1,199 @@
+---
+import Base from '../layouts/Base.astro';
+import GroupTree from './GroupTree.astro';
+import Rings from './Rings.astro';
+import Arrow from './Arrow.astro';
+import data from '../data/companies.json';
+import site from '../data/site.json';
+import { href, type Lang } from '../i18n/links';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const de = lang === 'de';
+const byId = Object.fromEntries(data.companies.map((c) => [c.id, c]));
+const products = data.companies.flatMap((c) => c.products.map((p) => ({ ...p, company: c })));
+const zellingoPage = href(byId.zellingo.page![lang]);
+
+const t = de ? {
+  title: 'Exzellent Gruppe: Bildung, Sprache und Raumfahrt unter einem Dach',
+  description: 'Die Exzellent Gruppe ist die Muttergesellschaft von Exzellent, Zellingo und der RRR Gruppe. Wer wir sind, was wir betreiben und wie Sie uns erreichen.',
+  h1a: 'Bildung, Sprache und Raumfahrt', h1b: 'unter einem Dach.',
+  lede: 'Die Exzellent Gruppe ist die Muttergesellschaft von Exzellent und der RRR Gruppe. Hier steht, wer wir sind, was wir betreiben und wie Sie uns erreichen.',
+  toc: 'Auf dieser Seite',
+  sections: [['gruppe', 'Die Gruppe'], ['felder', 'Arbeitsfelder'], ['produkte', 'Produkte'], ['kontakt', 'Kontakt']],
+  s1: { label: 'Die Gruppe', h: 'Wer zu wem gehört.', intro: 'Der Baum zeigt die Gruppe von der Muttergesellschaft bis zum einzelnen Produkt. Wählen Sie eine Gesellschaft: Sie sehen, was sie betreibt und wo Sie mehr erfahren.' },
+  s2: { label: 'Arbeitsfelder', h: 'Lernen auf der Erde, Programme darüber hinaus.', intro: 'Die Gruppe arbeitet in zwei Feldern. Jedes hat seine eigene Gesellschaft; diese Seite ist ihre gemeinsame Adresse.' },
+  f1: { h: 'Bildung und Sprache', p: ['Exzellent betreibt die Lern-App und das Bildungsgeschäft der Gruppe. Dazu gehört Zellingo: Sprachlabore mit den Deutschkursen von Sprachwerk und den Veranstaltungen im Sprach Café.'], who: 'Gesellschaften: ', more: 'Mehr über Zellingo' },
+  f2: { h: 'Raumfahrt', p: ['Die RRR Gruppe ist der Raumfahrtzweig. Sie arbeitet an extraterrestrischen Programmen sowie an Mars- und Energieprogrammen.', 'Einzelheiten zu den Programmen veröffentlichen wir hier, sobald sie bestätigt sind.'], who: 'Gesellschaft: ' },
+  s3: { label: 'Produkte', h: 'Was die Gruppe betreibt.', intro: 'Ein Verzeichnis aller Produkte und Programme, geordnet nach Gesellschaft.' },
+  th: ['Nr.', 'Produkt', 'Gesellschaft', 'Worum es geht'],
+  caption: 'Vorläufiger Stand. Die Produktliste und die Zuordnung zu den Gesellschaften werden noch bestätigt.',
+  s4: { label: 'Kontakt', h: 'Eine Adresse für die ganze Gruppe.', intro: 'Schreiben Sie uns, worum es geht. Wir leiten Ihre Nachricht an die richtige Gesellschaft weiter.' },
+  routes: [
+    ['Partner', 'Kooperationen mit Exzellent, Zellingo oder der RRR Gruppe.'],
+    ['Banken und Finanzierung', 'Unterlagen zur Gruppe und zu ihren Gesellschaften erhalten Sie auf Anfrage.'],
+    ['Presse', 'Auskünfte für Ihre Berichterstattung. Ein Pressebereich mit Material folgt.'],
+    ['Bewerbungen', 'Offene Stellen erscheinen künftig auf einer eigenen Karriereseite.'],
+  ],
+  form: { name: 'Name', email: 'E-Mail', topic: 'Anliegen', topics: ['Partnerschaft', 'Bank und Finanzierung', 'Presse', 'Bewerbung', 'Anderes'], message: 'Nachricht', send: 'Nachricht senden',
+    small: 'Ihre Angaben verwenden wir nur, um Ihre Anfrage zu beantworten. Der Versand läuft über den Formulardienst Web3Forms.',
+    pending: 'Das Formular wird gerade eingerichtet und sendet noch nicht. Bitte versuchen Sie es in Kürze erneut.',
+    sending: 'Wird gesendet …', ok: 'Danke. Ihre Nachricht ist angekommen.', fail: 'Das hat nicht geklappt. Bitte versuchen Sie es später erneut.', subject: 'Anfrage über exzellentgruppe.de' },
+} : {
+  title: 'Exzellent Gruppe: education, language and space exploration under one roof',
+  description: 'Exzellent Gruppe is the parent company of Exzellent, Zellingo and RRR Gruppe. Who we are, what we run and how to reach us.',
+  h1a: 'Education, language and space exploration', h1b: 'under one roof.',
+  lede: 'Exzellent Gruppe is the parent company of Exzellent and RRR Gruppe. This is where you find who we are, what we run and how to reach us.',
+  toc: 'On this page',
+  sections: [['gruppe', 'The group'], ['felder', 'Fields of work'], ['produkte', 'Products'], ['kontakt', 'Contact']],
+  s1: { label: 'The group', h: 'Who belongs to whom.', intro: 'The tree shows the group from the parent company down to each product. Choose a company to see what it runs and where to learn more.' },
+  s2: { label: 'Fields of work', h: 'Learning on Earth, programmes beyond it.', intro: 'The group works in two fields. Each has its own company; this site is the address they share.' },
+  f1: { h: 'Education and language', p: ['Exzellent runs the group’s learning app and education business. Zellingo is part of it: language labs with Sprachwerk German courses and Sprach Café events.'], who: 'Companies: ', more: 'More about Zellingo' },
+  f2: { h: 'Space exploration', p: ['RRR Gruppe is the space exploration arm. It works on extraterrestrial, Mars and energy programmes.', 'We will publish details of the programmes here once they are confirmed.'], who: 'Company: ' },
+  s3: { label: 'Products', h: 'What the group runs.', intro: 'A register of every product and programme, ordered by company.' },
+  th: ['No.', 'Product', 'Company', 'What it is'],
+  caption: 'Provisional. The product list and which company runs what are still being confirmed.',
+  s4: { label: 'Contact', h: 'One address for the whole group.', intro: 'Tell us what it is about. We pass your message to the right company.' },
+  routes: [
+    ['Partners', 'Working with Exzellent, Zellingo or RRR Gruppe.'],
+    ['Banks and financing', 'Documents on the group and its companies are available on request.'],
+    ['Press', 'Information for your reporting. A press area with material will follow.'],
+    ['Applications', 'Open roles will appear on a careers page of their own.'],
+  ],
+  form: { name: 'Name', email: 'Email', topic: 'Topic', topics: ['Partnership', 'Bank and financing', 'Press', 'Application', 'Something else'], message: 'Message', send: 'Send message',
+    small: 'We use your details only to answer your enquiry. The form is sent through the form service Web3Forms.',
+    pending: 'The form is still being set up and does not send yet. Please try again soon.',
+    sending: 'Sending …', ok: 'Thank you. Your message has arrived.', fail: 'That did not work. Please try again later.', subject: 'Enquiry via exzellentgruppe.de' },
+};
+const no = (i: number) => String(i + 1).padStart(2, '0');
+---
+<Base title={t.title} description={t.description} lang={lang} current="home">
+  <main id="inhalt">
+    <div class="wrap">
+      <section class="hero">
+        <Rings />
+        <h1>{t.h1a} <em>{t.h1b}</em></h1>
+        <div class="grid hero__below">
+          <p class="lede">{t.lede}</p>
+          <nav class="toc" aria-labelledby="toc-h">
+            <p class="label" id="toc-h">{t.toc}</p>
+            <ol>
+              {t.sections.map(([id, label], i) => (
+                <li><a href={`#${id}`}><i aria-hidden="true">{i + 1}</i><span>{label}</span><span class="dots" aria-hidden="true"></span></a></li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      </section>
+
+      <section class="sec" id="gruppe" aria-labelledby="gruppe-h">
+        <div class="grid sec-head">
+          <p class="sec-head__no"><b aria-hidden="true">1</b><span class="label">{t.s1.label}</span></p>
+          <h2 id="gruppe-h">{t.s1.h}</h2>
+          <p class="sec-head__intro">{t.s1.intro}</p>
+        </div>
+        <GroupTree lang={lang} />
+      </section>
+
+      <section class="sec" id="felder" aria-labelledby="felder-h">
+        <div class="grid sec-head">
+          <p class="sec-head__no"><b aria-hidden="true">2</b><span class="label">{t.s2.label}</span></p>
+          <h2 id="felder-h">{t.s2.h}</h2>
+          <p class="sec-head__intro">{t.s2.intro}</p>
+        </div>
+        <div class="grid fields">
+          <article class="field">
+            <h3>{t.f1.h}</h3>
+            {t.f1.p.map((p) => <p>{p}</p>)}
+            <p class="field__who">{t.f1.who}<a href="#exzellent">Exzellent</a>, <a href="#zellingo">Zellingo</a></p>
+            <p><a class="link" href={zellingoPage}>{t.f1.more}<Arrow /></a></p>
+          </article>
+          <article class="field">
+            <h3>{t.f2.h}</h3>
+            {t.f2.p.map((p) => <p>{p}</p>)}
+            <p class="field__who">{t.f2.who}<a href="#rrr">RRR Gruppe</a></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="sec" id="produkte" aria-labelledby="produkte-h">
+        <div class="grid sec-head">
+          <p class="sec-head__no"><b aria-hidden="true">3</b><span class="label">{t.s3.label}</span></p>
+          <h2 id="produkte-h">{t.s3.h}</h2>
+          <p class="sec-head__intro">{t.s3.intro}</p>
+        </div>
+        <div class="grid">
+          <div class="register-wrap">
+            <table class="register">
+              <caption>{t.caption}</caption>
+              <thead>
+                <tr>{t.th.map((h) => <th scope="col" class="label">{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {products.map((p, i) => (
+                  <tr>
+                    <td class="no">{no(i)}</td>
+                    <th scope="row">{p.name[lang]}</th>
+                    <td class="co"><a href={`#${p.company.id}`}>{p.company.name}</a></td>
+                    <td class="note">{p.note[lang]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="kontakt" aria-labelledby="kontakt-h">
+        <div class="grid sec-head">
+          <p class="sec-head__no"><b aria-hidden="true">4</b><span class="label">{t.s4.label}</span></p>
+          <h2 id="kontakt-h">{t.s4.h}</h2>
+          <p class="sec-head__intro">{t.s4.intro}</p>
+        </div>
+        <div class="grid contact">
+          <dl class="routes">
+            {t.routes.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          <!-- Contact form via Web3Forms. PLACEHOLDER KEY: set web3forms.accessKey in src/data/site.json. -->
+          <form class="form" action={site.web3forms.endpoint} method="post" data-contact
+            data-pending={t.form.pending} data-sending={t.form.sending} data-ok={t.form.ok} data-fail={t.form.fail}>
+            <input type="hidden" name="access_key" value={site.web3forms.accessKey} />
+            <input type="hidden" name="subject" value={t.form.subject} />
+            <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="form__pair">
+              <label>{t.form.name}<input name="name" type="text" autocomplete="name" required /></label>
+              <label>{t.form.email}<input name="email" type="email" autocomplete="email" required /></label>
+            </div>
+            <label>{t.form.topic}
+              <select name="topic">{t.form.topics.map((o) => <option>{o}</option>)}</select>
+            </label>
+            <label>{t.form.message}<textarea name="message" rows="5" required></textarea></label>
+            <div class="form__foot">
+              <button class="btn" type="submit">{t.form.send}</button>
+              <p class="form__small">{t.form.small}</p>
+            </div>
+            <p class="form__status" role="status" data-status></p>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const key = form.querySelector<HTMLInputElement>('[name="access_key"]')!.value;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // No real key yet: say so instead of sending into the void.
+      if (!key || key.includes('PLACEHOLDER')) { status.textContent = form.dataset.pending!; return; }
+      status.textContent = form.dataset.sending!;
+      try {
+        const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+        const ok = res.ok && (await res.json()).success;
+        status.textContent = ok ? form.dataset.ok! : form.dataset.fail!;
+        if (ok) form.reset();
+      } catch { status.textContent = form.dataset.fail!; }
+    });
+  }
+</script>

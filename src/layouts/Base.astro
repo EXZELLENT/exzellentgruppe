@@ -1,12 +1,32 @@
 ---
-import '@fontsource-variable/hanken-grotesk';
-import '@fontsource-variable/newsreader';
 import '../family/family.css';
 import '../family/gruppe.css';
+import '../styles/site.css';
 import footer from '../family/footer.json';
-interface Props { title: string; description?: string; lang?: 'de' | 'en' }
-const { title, description = '', lang = 'de' } = Astro.props;
+import { href, home, type Lang } from '../i18n/links';
+import newsreaderUrl from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
+import hankenUrl from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: Lang;
+  /** path of this page and of its translation, without the base, e.g. "en/" */
+  path?: string;
+  altPath?: string;
+  current?: 'home' | 'companies';
+}
+const { title, description = '', lang = 'de', path = lang === 'de' ? '' : 'en/', altPath = lang === 'de' ? 'en/' : '', current = 'home' } = Astro.props;
 const f = footer[lang];
+const other: Lang = lang === 'de' ? 'en' : 'de';
+const t = {
+  de: { skip: 'Zum Inhalt springen', nav: 'Hauptnavigation', switch: 'English', switchLabel: 'Switch to English',
+    items: [['#gruppe', 'Gruppe'], ['#felder', 'Arbeitsfelder'], ['#produkte', 'Produkte'], ['#kontakt', 'Kontakt']] },
+  en: { skip: 'Skip to content', nav: 'Main navigation', switch: 'Deutsch', switchLabel: 'Auf Deutsch wechseln',
+    items: [['#gruppe', 'Group'], ['#felder', 'Fields'], ['#produkte', 'Products'], ['#kontakt', 'Contact']] },
+}[lang];
+const site = Astro.site ? new URL(href(path), Astro.site).href : undefined;
+const siteAlt = Astro.site ? new URL(href(altPath), Astro.site).href : undefined;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -15,15 +35,36 @@ const f = footer[lang];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#F5F2EC" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {site && <link rel="canonical" href={site} />}
+    {site && <link rel="alternate" hreflang={lang} href={site} />}
+    {siteAlt && <link rel="alternate" hreflang={other} href={siteAlt} />}
+    <link rel="preload" as="font" type="font/woff2" href={newsreaderUrl} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={hankenUrl} crossorigin />
   </head>
   <body>
+    <a class="skip" href="#inhalt">{t.skip}</a>
+    <header class="wrap">
+      <div class="site-head">
+        <a class="wordmark" href={home(lang)} aria-current={current === 'home' ? 'page' : undefined}>Exzellent <i>Gruppe</i></a>
+        <nav class="site-nav" aria-label={t.nav}>
+          <ul>
+            {t.items.map(([hash, label]) => <li><a href={home(lang) + hash}>{label}</a></li>)}
+          </ul>
+        </nav>
+        <a class="lang" href={href(altPath)} lang={other} hreflang={other} aria-label={t.switchLabel}>{t.switch}</a>
+      </div>
+    </header>
     <slot />
     <footer class="wrap family-footer">
       <p>{f.partOf}</p>
       <nav aria-label={f.sisters}>
         {footer.sites.map((s) => <a href={s.url}>{s.name}</a>)}
       </nav>
-      <nav>
+      <nav aria-label={`${f.impressum}, ${f.privacy}`}>
         <a href="https://exzellentgruppe.de/impressum">{f.impressum}</a>
         <a href="https://exzellentgruppe.de/datenschutz">{f.privacy}</a>
       </nav>

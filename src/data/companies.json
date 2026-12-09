@@ -1,0 +1,73 @@
+{
+  "note": "Source for the group tree. Structure and product names come from BRIEF.md. Which company runs which product is still to be confirmed by the owner (see TODO-OWNER.md). Do not add facts here that the owner has not confirmed.",
+  "root": "gruppe",
+  "companies": [
+    {
+      "id": "gruppe",
+      "parent": null,
+      "name": "Exzellent Gruppe",
+      "domain": "exzellentgruppe.de",
+      "url": null,
+      "page": null,
+      "role": { "de": "Muttergesellschaft", "en": "Parent company" },
+      "summary": {
+        "de": "Die Exzellent Gruppe ist die Muttergesellschaft. Sie hält Exzellent und die RRR Gruppe und ist die erste Adresse für Partner, Banken, Presse und Bewerbende.",
+        "en": "Exzellent Gruppe is the parent company. It owns Exzellent and RRR Gruppe, and is the first address for partners, banks, press and job seekers."
+      },
+      "products": []
+    },
+    {
+      "id": "exzellent",
+      "parent": "gruppe",
+      "name": "Exzellent",
+      "domain": "exzellent.co",
+      "url": "https://exzellent.co",
+      "page": null,
+      "role": { "de": "Lern-App und Bildung", "en": "Learning app and education" },
+      "summary": {
+        "de": "Exzellent betreibt die Lern-App und das Bildungsgeschäft der Gruppe. Zu Exzellent gehört Zellingo mit seinen Sprachlaboren.",
+        "en": "Exzellent runs the group's learning app and education business. Zellingo and its language labs are part of Exzellent."
+      },
+      "products": [
+        { "id": "app", "name": { "de": "Exzellent App", "en": "Exzellent app" }, "note": { "de": "Die Lern-App", "en": "The learning app" } },
+        { "id": "hub", "name": { "de": "Exzellent Hub", "en": "Exzellent Hub" }, "note": { "de": "CRM, Aufgaben und Chat", "en": "CRM, tasks and chat" } },
+        { "id": "expats", "name": { "de": "Expats: Ankunft und Residences", "en": "Expats arrival and Residences" }, "note": { "de": "Ankommen und Wohnen für Expats", "en": "Arriving and housing for expats" } },
+        { "id": "aptitude", "name": { "de": "Eignungstest", "en": "Aptitude test" }, "note": { "de": "Test für Kandidatinnen und Kandidaten", "en": "Test for candidates" } }
+      ]
+    },
+    {
+      "id": "zellingo",
+      "parent": "exzellent",
+      "name": "Zellingo",
+      "domain": "zellingo.com",
+      "url": "https://zellingo.com",
+      "page": { "de": "gesellschaften/zellingo/", "en": "en/companies/zellingo/" },
+      "role": { "de": "Sprachlabore", "en": "Language labs" },
+      "summary": {
+        "de": "Zellingo führt die Sprachlabore von Exzellent: Deutsch lernen im Kurs bei Sprachwerk und im Gespräch im Sprach Café.",
+        "en": "Zellingo runs Exzellent's language labs: learning German in class at Sprachwerk and in conversation at Sprach Café."
+      },
+      "products": [
+        { "id": "sprachwerk", "name": { "de": "Sprachwerk", "en": "Sprachwerk" }, "note": { "de": "Deutschkurse", "en": "German courses" } },
+        { "id": "sprachcafe", "name": { "de": "Sprach Café", "en": "Sprach Café" }, "note": { "de": "Veranstaltungen", "en": "Events" } },
+        { "id": "games", "name": { "de": "Sprachwerk Spiele", "en": "Sprachwerk games" }, "note": { "de": "Spiele zum Deutschlernen", "en": "Games for learning German" } }
+      ]
+    },
+    {
+      "id": "rrr",
+      "parent": "gruppe",
+      "name": "RRR Gruppe",
+      "domain": "rrrgruppe.de",
+      "url": "https://rrrgruppe.de",
+      "page": null,
+      "role": { "de": "Raumfahrt", "en": "Space exploration" },
+      "summary": {
+        "de": "Die RRR Gruppe ist der Raumfahrtzweig der Gruppe. Sie arbeitet an extraterrestrischen Programmen sowie an Mars- und Energieprogrammen.",
+        "en": "RRR Gruppe is the group's space exploration arm. It works on extraterrestrial, Mars and energy programmes."
+      },
+      "products": [
+        { "id": "programmes", "name": { "de": "Programme der RRR Gruppe", "en": "RRR Gruppe programmes" }, "note": { "de": "Extraterrestrische Programme, Mars und Energie", "en": "Extraterrestrial, Mars and energy" } }
+      ]
+    }
+  ]
+}

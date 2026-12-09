@@ -1,0 +1,24 @@
+---
+// Growth rings, drawn at build time. Deterministic (no randomness), purely decorative.
+interface Props { class?: string; rings?: number; seed?: number }
+const { class: cls = '', rings = 15, seed = 1 } = Astro.props;
+const C = 300, POINTS = 72;
+const wobble = (a: number, k: number) =>
+  0.050 * Math.sin(a * 2 + seed) + 0.028 * Math.sin(a * 3 + seed * 2.1 + k * 0.10) + 0.016 * Math.sin(a * 5 + k * 0.33 + seed);
+let r = 10;
+const paths: string[] = [];
+for (let k = 0; k < rings; k++) {
+  // uneven spacing, like good and lean years
+  r += 13 + 7 * Math.abs(Math.sin(k * 1.7 + seed)) + (k % 4 === 0 ? 6 : 0);
+  let d = '';
+  for (let i = 0; i < POINTS; i++) {
+    const a = (i / POINTS) * Math.PI * 2;
+    const rr = r * (1 + wobble(a, k));
+    d += `${i ? 'L' : 'M'}${(C + rr * Math.cos(a)).toFixed(1)} ${(C + rr * Math.sin(a) * 0.94).toFixed(1)}`;
+  }
+  paths.push(d + 'Z');
+}
+---
+<svg class={`rings ${cls}`} viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+  {paths.map((d) => <path d={d} />)}
+</svg>
