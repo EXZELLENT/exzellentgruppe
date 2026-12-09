@@ -1,0 +1,66 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import P from '../components/Pending.astro';
+import { route } from '../lib/site';
+const lang = 'de';
+---
+<LegalPage lang={lang} label="Rechtliches" title="Datenschutz · Exzellent Gruppe" h1="Datenschutzhinweise"
+  description="Wie die Website der Exzellent Gruppe mit personenbezogenen Daten umgeht (Art. 13 DSGVO)." alternate="en/privacy/">
+  <p class="prose__lede">Hier steht, welche personenbezogenen Daten beim Besuch dieser Website verarbeitet werden, wozu, auf welcher Rechtsgrundlage und welche Rechte Sie haben. Die Gliederung folgt Art. 13 DSGVO.</p>
+
+  <h2>1. Verantwortlicher</h2>
+  <p>Verantwortlich im Sinne von Art. 4 Nr. 7 DSGVO (Art. 13 Abs. 1 lit. a DSGVO):</p>
+  <p>
+    Exzellent Gruppe <P label="Rechtsform" lang={lang} /><br />
+    <P label="Anschrift" lang={lang} /><br />
+    Vertreten durch: <P label="Vertretungsberechtigt" lang={lang} /><br />
+    E-Mail: <P label="E-Mail-Adresse" lang={lang} />
+  </p>
+
+  <h2>2. Datenschutzbeauftragter</h2>
+  <p>Art. 13 Abs. 1 lit. b DSGVO: <P label="Kontaktdaten des Datenschutzbeauftragten, sofern einer benannt ist" lang={lang} /></p>
+
+  <h2>3. Bereitstellung der Website</h2>
+  <p>Diese Website besteht aus statischen Seiten und wird derzeit über GitHub Pages ausgeliefert, einen Dienst der GitHub, Inc. (USA). Beim Aufruf einer Seite verarbeitet der Anbieter technisch notwendige Daten, insbesondere Ihre IP-Adresse, Datum und Uhrzeit des Abrufs, die aufgerufene Adresse sowie Angaben zu Browser und Betriebssystem.</p>
+  <dl class="ledger ledger--tight">
+    <div class="ledger__row"><dt>Zweck</dt><dd>Auslieferung der Website, Sicherheit und Stabilität des Betriebs</dd></div>
+    <div class="ledger__row"><dt>Rechtsgrundlage</dt><dd>Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren, funktionierenden Webangebot)</dd></div>
+    <div class="ledger__row"><dt>Übermittlung in Drittländer</dt><dd><P label="Grundlage der Übermittlung in die USA" lang={lang} /></dd></div>
+    <div class="ledger__row"><dt>Speicherdauer</dt><dd><P label="Speicherdauer der Server-Protokolle beim Anbieter" lang={lang} /></dd></div>
+  </dl>
+
+  <h2>4. Kontaktformular und Initiativbewerbung</h2>
+  <p>Wenn Sie uns über das <a href={route('contact', lang)}>Kontaktformular</a> schreiben, verarbeiten wir Name, E-Mail-Adresse, Anliegen und Nachricht. Bei einer <a href={`${route('careers', lang)}#initiativ`}>Initiativbewerbung</a> kommen Ihr Interessengebiet, die gesuchte Aufgabe und ein Link zu Lebenslauf oder Profil hinzu, sofern Sie diese angeben.</p>
+  <p>Die Formulare werden über den Dienst Web3Forms übermittelt, der die Angaben per E-Mail an uns weiterleitet. Solange das Formular eingerichtet wird, werden keine Daten übertragen; das Formular weist dann darauf hin.</p>
+  <dl class="ledger ledger--tight">
+    <div class="ledger__row"><dt>Zweck</dt><dd>Beantwortung Ihrer Anfrage; bei Bewerbungen die Entscheidung über ein Beschäftigungsverhältnis</dd></div>
+    <div class="ledger__row"><dt>Rechtsgrundlage</dt><dd>Art. 6 Abs. 1 lit. b DSGVO (Anbahnung eines Vertrags oder Beschäftigungsverhältnisses) und Art. 6 Abs. 1 lit. f DSGVO (Beantwortung allgemeiner Anfragen)</dd></div>
+    <div class="ledger__row"><dt>Empfänger</dt><dd>Web3Forms als Auftragsverarbeiter: <P label="Anbieter, Sitz und Vertrag zur Auftragsverarbeitung" lang={lang} />; innerhalb der Gruppe die Gesellschaft, die Ihr Anliegen betrifft</dd></div>
+    <div class="ledger__row"><dt>Übermittlung in Drittländer</dt><dd><P label="Angabe nach Prüfung des Anbieters" lang={lang} /></dd></div>
+    <div class="ledger__row"><dt>Speicherdauer</dt><dd><P label="Speicherdauer für Anfragen und Bewerbungen" lang={lang} /></dd></div>
+  </dl>
+
+  <h2>5. Schriften, Cookies und Analyse</h2>
+  <p>Die Schriften dieser Website liegen auf demselben Server wie die Seiten selbst; beim Laden wird keine Verbindung zu Schriftanbietern aufgebaut. Die Website setzt keine Cookies und verwendet keine Analyse- oder Tracking-Werkzeuge.</p>
+
+  <h2>6. Links zu anderen Websites</h2>
+  <p>Diese Website verlinkt auf die Websites der Gesellschaften der Gruppe und ihrer Angebote. Für diese Seiten gelten deren eigene Datenschutzhinweise.</p>
+
+  <h2>7. Ihre Rechte</h2>
+  <p>Sie haben gegenüber dem Verantwortlichen das Recht auf</p>
+  <ul>
+    <li>Auskunft über Ihre Daten (Art. 15 DSGVO),</li>
+    <li>Berichtigung unrichtiger Daten (Art. 16 DSGVO),</li>
+    <li>Löschung (Art. 17 DSGVO),</li>
+    <li>Einschränkung der Verarbeitung (Art. 18 DSGVO),</li>
+    <li>Datenübertragbarkeit (Art. 20 DSGVO) und</li>
+    <li>Widerspruch gegen eine Verarbeitung auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO (Art. 21 DSGVO).</li>
+  </ul>
+  <p>Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3 DSGVO). Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Zuständig für uns ist: <P label="zuständige Aufsichtsbehörde" lang={lang} /></p>
+
+  <h2>8. Pflicht zur Bereitstellung</h2>
+  <p>Sie sind nicht verpflichtet, uns Daten zu geben. Ohne Name, E-Mail-Adresse und Nachricht können wir eine Anfrage oder Bewerbung aber nicht beantworten.</p>
+
+  <h2>9. Automatisierte Entscheidungen</h2>
+  <p>Eine automatisierte Entscheidungsfindung einschließlich Profiling im Sinne von Art. 22 DSGVO findet auf dieser Website nicht statt.</p>
+</LegalPage>

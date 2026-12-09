@@ -1,0 +1,27 @@
+---
+/** Frame for Impressum and Datenschutz. The notice is deliberate: these texts have not been legally reviewed. */
+import Base from '../layouts/Base.astro';
+import { asOf, t, type Lang } from '../lib/site';
+interface Props { lang: Lang; title: string; h1: string; description: string; alternate: string; label: string }
+const { lang, title, h1, description, alternate, label } = Astro.props;
+const notice = lang === 'de'
+  ? { title: 'Entwurf, nicht rechtlich geprüft', text: 'Diese Seite ist nach den gesetzlichen Vorgaben gegliedert, aber noch nicht von einer Anwältin oder einem Anwalt geprüft. Angaben in eckigen Klammern fehlen noch und werden ergänzt.' }
+  : { title: 'Draft, not legally reviewed', text: 'This page follows the structure German law requires, but it has not yet been reviewed by a lawyer. Details in square brackets are still missing and will be added. The German version is the authoritative one.' };
+---
+<Base title={title} description={description} lang={lang} current="legal" alternate={alternate}>
+  <main id="inhalt" tabindex="-1">
+    <article class="wrap legal">
+      <header class="legal__head">
+        <p class="runninghead"><span>{label}</span><span>{t[lang].asOfLabel} {asOf[lang]}</span></p>
+        <h1 class="legal__title">{h1}</h1>
+        <aside class="notice" aria-labelledby="notice-title">
+          <h2 id="notice-title" class="notice__title">{notice.title}</h2>
+          <p>{notice.text}</p>
+        </aside>
+      </header>
+      <div class="legal__body prose">
+        <slot />
+      </div>
+    </article>
+  </main>
+</Base>
