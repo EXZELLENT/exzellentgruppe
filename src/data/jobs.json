@@ -1,0 +1,14 @@
+{
+  "_note": "Open roles for the careers page. Empty until the owner publishes a role: the page then shows an honest empty state. Add one object per role to `jobs`, in the shape of `_example` (company is an id from companies.json; dates as YYYY-MM-DD; apply is a URL or a mailto: link, or null to point to the speculative-application form).",
+  "_example": {
+    "id": "example-role",
+    "company": "exzellent",
+    "title": { "de": "Titel der Stelle", "en": "Job title" },
+    "location": { "de": "Ort oder remote", "en": "Location or remote" },
+    "type": { "de": "Vollzeit", "en": "Full time" },
+    "summary": { "de": "Zwei, drei Sätze zur Aufgabe.", "en": "Two or three sentences about the role." },
+    "posted": "2026-12-01",
+    "apply": null
+  },
+  "jobs": []
+}

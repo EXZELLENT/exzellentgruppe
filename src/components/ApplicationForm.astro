@@ -1,0 +1,56 @@
+---
+/** Speculative application through Web3Forms. Same key handling as ContactForm: nothing is sent while the key is the placeholder. */
+import { route, t, WEB3FORMS_KEY, type Lang } from '../lib/site';
+import { careers } from '../lib/copy';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t[lang].contact;
+const a = careers[lang].form;
+---
+<form class="cform" action="https://api.web3forms.com/submit" method="POST" data-cform
+      data-msg-notready={c.notReady} data-msg-sending={c.sending} data-msg-ok={c.ok} data-msg-fail={c.fail}>
+  <!-- WEB3FORMS: the access key is a placeholder until the owner creates the form. See TODO-OWNER.md. -->
+  <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
+  <input type="hidden" name="subject" value={a.subject} />
+  <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <div class="cform__row">
+    <label for="af-name">{c.name} <span class="cform__req">({c.required})</span></label>
+    <input id="af-name" name="name" type="text" autocomplete="name" required />
+  </div>
+  <div class="cform__row">
+    <label for="af-email">{c.email} <span class="cform__req">({c.required})</span></label>
+    <input id="af-email" name="email" type="email" autocomplete="email" required />
+  </div>
+  <div class="cform__row">
+    <label for="af-area">{a.area}</label>
+    <select id="af-area" name="interest">
+      {a.areas.map((x) => <option>{x}</option>)}
+    </select>
+  </div>
+  <div class="cform__row">
+    <label for="af-role">{a.role}</label>
+    <input id="af-role" name="role" type="text" />
+  </div>
+  <div class="cform__row cform__row--wide">
+    <label for="af-link">{a.link}</label>
+    <input id="af-link" name="profile_link" type="url" inputmode="url" placeholder="https://" aria-describedby="af-link-hint" />
+    <p class="cform__hint" id="af-link-hint">{a.linkHint}</p>
+  </div>
+  <div class="cform__row cform__row--wide">
+    <label for="af-msg">{a.message} <span class="cform__req">({c.required})</span></label>
+    <textarea id="af-msg" name="message" rows="7" required></textarea>
+  </div>
+  <div class="cform__row cform__row--wide cform__consent">
+    <input id="af-consent" name="consent" type="checkbox" required />
+    <label for="af-consent">{c.consent} <a href={route('privacy', lang)}>{c.privacy}</a></label>
+  </div>
+  <div class="cform__row cform__row--wide cform__foot">
+    <button type="submit" class="button">{a.send}</button>
+    <p class="cform__status" role="status" aria-live="polite" data-cform-status></p>
+  </div>
+</form>
+
+<script>
+  import { enhanceForms } from '../scripts/web3forms';
+  enhanceForms();
+</script>

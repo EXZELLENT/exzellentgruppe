@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import ApplicationForm from './ApplicationForm.astro';
+import { byId, companyHref, routes, t, type Lang, type Text } from '../lib/site';
+import { careers } from '../lib/copy';
+import jobData from '../data/jobs.json';
+interface Job { id: string; company: string; title: Text; location: Text; type: Text; summary: Text; posted: string; apply: string | null }
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const c = careers[lang];
+const jobs = (jobData.jobs as Job[]).slice().sort((a, b) => b.posted.localeCompare(a.posted));
+const fmt = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title={c.title} description={c.description} lang={lang} current="careers" alternate={routes.careers[lang === 'de' ? 'en' : 'de']}>
+  <main id="inhalt" tabindex="-1">
+    <header class="wrap pagehero">
+      <p class="runninghead"><span>{c.runningHead}</span><span>Exzellent · Zellingo · RRR Gruppe</span></p>
+      <div class="pagehero__grid">
+        <h1 class="pagehero__title"><span class="line">{c.h1a}</span> <span class="line"><em>{c.h1b}</em></span></h1>
+        <div class="pagehero__aside"><p class="pagehero__lede">{c.lede}</p></div>
+      </div>
+    </header>
+
+    <section class="wrap section split split--double" aria-labelledby="process-title">
+      <div class="section__intro">
+        <h2 id="process-title" class="section__title">{c.processTitle}</h2>
+        <p class="section__lead">{c.processLead}</p>
+      </div>
+      <ol class="steps split__body" role="list">
+        {c.steps.map((st, i) => (
+          <li class="steps__item">
+            <span class="steps__num" aria-hidden="true">{i + 1}</span>
+            <h3 class="steps__title">{st.title}</h3>
+            <p class="steps__text">{st.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="wrap section split" aria-labelledby="jobs-title">
+      <div class="section__intro">
+        <h2 id="jobs-title" class="section__title">{c.jobsTitle}</h2>
+      </div>
+      <div class="split__body">
+        {jobs.length === 0 ? (
+          <div class="emptystate">
+            <p class="emptystate__title">{c.jobsEmpty}</p>
+            <p>{c.jobsEmptyText}</p>
+            <a class="link-arrow" href="#initiativ">{c.formTitle}<span aria-hidden="true"> →</span></a>
+          </div>
+        ) : (
+          <ol class="jobs" role="list">
+            {jobs.map((j) => {
+              const co = byId(j.company);
+              return (
+                <li class="job">
+                  <h3 class="job__title">{j.title[lang]}</h3>
+                  <p class="job__summary">{j.summary[lang]}</p>
+                  <dl class="job__facts">
+                    <div><dt>{c.jobFacts.company}</dt><dd><a href={companyHref(co, lang)}>{co.name}</a></dd></div>
+                    <div><dt>{c.jobFacts.location}</dt><dd>{j.location[lang]}</dd></div>
+                    <div><dt>{c.jobFacts.type}</dt><dd>{j.type[lang]}</dd></div>
+                    <div><dt>{c.jobFacts.since}</dt><dd><time datetime={j.posted}>{fmt.format(new Date(j.posted))}</time></dd></div>
+                  </dl>
+                  <a class="link-arrow" href={j.apply ?? '#initiativ'}>{c.apply}<span class="visually-hidden">: {j.title[lang]}</span><span aria-hidden="true"> →</span></a>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
+    </section>
+
+    <section id="initiativ" class="wrap section contact" aria-labelledby="apply-title">
+      <div class="section__intro">
+        <h2 id="apply-title" class="section__title">{c.formTitle}</h2>
+        <p class="section__lead">{c.formLead}</p>
+      </div>
+      <ApplicationForm lang={lang} />
+    </section>
+  </main>
+</Base>
