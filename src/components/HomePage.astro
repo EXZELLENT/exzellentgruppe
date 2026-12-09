@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import GroupTree from './GroupTree.astro';
+import ContactForm from './ContactForm.astro';
+import { companies, asOf, t, type Lang } from '../lib/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const h = s.home;
+const listed = companies.filter((c) => c.parent !== null);
+const depth = (id: string): number => { const c = companies.find((x) => x.id === id)!; return c.parent ? 1 + depth(c.parent) : 0; };
+---
+<Base title={h.title} description={h.description} lang={lang} alternate={lang === 'de' ? 'en/' : ''} current="home">
+  <main id="inhalt" tabindex="-1">
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <p class="runninghead">
+        <span>{h.runningHead}</span>
+        <span>{s.asOfLabel} {asOf[lang]}</span>
+      </p>
+      <div class="hero__grid">
+        <h1 id="hero-title" class="hero__title">
+          <span class="line">{h.h1a}</span>
+          <span class="line">{h.h1b}</span>
+          <span class="line"><em>{h.h1c}</em></span>
+        </h1>
+        <div class="hero__aside">
+          <p class="hero__lede">{h.lede}</p>
+          <nav class="contents" aria-labelledby="contents-title">
+            <h2 id="contents-title" class="contents__title">{h.contents}</h2>
+            <ol role="list">
+              {listed.map((c) => (
+                <li class={`contents__row contents__row--d${depth(c.id)}`}>
+                  <a href={`#${c.id}`}>
+                    <span class="contents__num">{c.number}</span>
+                    <span class="contents__name">{c.name}</span>
+                    <span class="contents__dots" aria-hidden="true"></span>
+                    <span class="contents__field">{c.field[lang]}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section id="struktur" class="wrap section section--structure" aria-labelledby="struktur-title">
+      <GroupTree lang={lang} />
+    </section>
+
+    <section class="wrap section readers" aria-labelledby="readers-title">
+      <div class="section__intro">
+        <h2 id="readers-title" class="section__title">{h.readersTitle}</h2>
+        <p class="section__lead">{h.readersLead}</p>
+      </div>
+      <dl class="readers__list">
+        {h.readers.map((r, i) => (
+          <div class="readers__row">
+            <dt><span class="readers__num" aria-hidden="true">{String.fromCharCode(97 + i)}</span>{r.term}</dt>
+            <dd>
+              <p>{r.text}</p>
+              <a class="link-arrow" href={r.link}>{r.linkText}<span aria-hidden="true"> →</span></a>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section id="kontakt" class="wrap section contact" aria-labelledby="kontakt-title">
+      <div class="section__intro">
+        <h2 id="kontakt-title" class="section__title">{s.contact.title}</h2>
+        <p class="section__lead">{s.contact.lead}</p>
+        <p class="contact__note">{s.contact.addressNote}</p>
+      </div>
+      <ContactForm lang={lang} />
+    </section>
+  </main>
+</Base>

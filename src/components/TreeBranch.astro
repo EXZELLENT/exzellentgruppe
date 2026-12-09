@@ -1,0 +1,43 @@
+---
+import { childrenOf, t, statusGlyph, type Company, type Lang } from '../lib/site';
+interface Props {
+  company: Company; lang: Lang;
+  layout: {
+    pos: Record<string, { y: number; depth: number }>; leafY: Record<string, number>;
+    COL: Record<number, { x: number; w: number }>; LEAF: { x: number; w: number };
+  };
+}
+const { company: c, lang, layout } = Astro.props;
+const { pos, leafY, COL, LEAF } = layout;
+const p = pos[c.id];
+const col = COL[p.depth];
+const kids = childrenOf(c.id);
+const s = t[lang];
+const pct = (v: number) => `${v / 10}%`;
+---
+<li class={`branch branch--d${p.depth}`} data-branch={c.id}>
+  <a class="node" href={`#${c.id}`} data-node={c.id} aria-controls={c.id}
+     style={`--x:${pct(col.x)};--w:${pct(col.w)};--y:${p.y}px`}>
+    {c.number && <span class="node__num">{c.number}</span>}
+    <span class="node__name">{c.name}</span>
+    <span class="node__field">{c.field[lang]}</span>
+  </a>
+  {c.products.length > 0 && (
+    <ul class="leaves" role="list">
+      {c.products.map((pr) => (
+        <li class="leaf" data-leaf-owner={c.id} style={`--x:${pct(LEAF.x)};--w:${pct(LEAF.w)};--y:${leafY[pr.id]}px`}>
+          <a href={`#${c.id}`} data-product={pr.id} tabindex="-1">
+            <span class={`glyph glyph--${pr.status}`} aria-hidden="true">{statusGlyph[pr.status]}</span>
+            <span class="leaf__name">{pr.name[lang]}</span>
+            <span class="visually-hidden">, {s.status[pr.status]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+  {kids.length > 0 && (
+    <ol role="list">
+      {kids.map((k) => <Astro.self company={k} lang={lang} layout={layout} />)}
+    </ol>
+  )}
+</li>

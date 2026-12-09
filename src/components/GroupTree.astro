@@ -1,0 +1,181 @@
+---
+/**
+ * The signature moment: the group drawn as a stemma, read left to right like the
+ * structure chart of an annual report. Everything comes from src/data/companies.json.
+ * Desktop: labels sit on hairline rules, absolutely placed over one SVG of connectors.
+ * Mobile and no-CSS: the same nested lists read as an indented outline.
+ */
+import { companies, childrenOf, root, href, t, statusGlyph, type Company, type Lang } from '../lib/site';
+import Folio from './Folio.astro';
+import Branch from './TreeBranch.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+
+// ---- layout (viewBox is 1000 wide; y is in real pixels, the figure has a fixed height on desktop)
+const ROW = 46; const PAD = 30;
+const COL: Record<number, { x: number; w: number }> = {
+  0: { x: 0, w: 185 }, 1: { x: 245, w: 165 }, 2: { x: 465, w: 150 },
+};
+const LEAF = { x: 680, w: 320 };
+const SPINE_ROOT = 215; const SPINE_LEAF = 650; const SPINE_SUB = 437;
+
+type Pos = { y: number; depth: number };
+const pos: Record<string, Pos> = {};
+const leafY: Record<string, number> = {};
+let row = 0;
+function place(c: Company, depth: number) {
+  const first = row;
+  c.products.forEach((p) => { leafY[p.id] = PAD + (row + 0.5) * ROW; row++; });
+  const own = c.products.length ? PAD + ((first + row) / 2) * ROW : 0;
+  const kids = childrenOf(c.id);
+  if (c.products.length && kids.length) row++;
+  kids.forEach((k, i) => { place(k, depth + 1); if (i < kids.length - 1) row++; });
+  if (c.products.length) pos[c.id] = { y: own, depth };
+  else { const ys = kids.map((k) => pos[k.id].y); pos[c.id] = { y: (Math.min(...ys) + Math.max(...ys)) / 2, depth }; }
+}
+place(root, 0);
+const H = PAD * 2 + row * ROW;
+
+// ---- connectors
+const r = 7; // corner radius
+function elbow(x1: number, y1: number, xm: number, x2: number, y2: number) {
+  if (Math.abs(y2 - y1) < 1) return `M${x1} ${y1}H${x2}`;
+  const dir = y2 > y1 ? 1 : -1;
+  return `M${x1} ${y1}H${xm - r}Q${xm} ${y1} ${xm} ${y1 + dir * r}V${y2 - dir * r}Q${xm} ${y2} ${xm + r} ${y2}H${x2}`;
+}
+const edges: { d: string; from: string; to: string }[] = [];
+const leafPaths: { d: string; owner: string }[] = [];
+for (const c of companies) {
+  const p = pos[c.id]; const col = COL[p.depth]; const end = col.x + col.w;
+  for (const k of childrenOf(c.id)) {
+    const kp = pos[k.id];
+    const xm = p.depth === 0 ? SPINE_ROOT : SPINE_SUB;
+    edges.push({ d: elbow(end, p.y, xm, COL[kp.depth].x, kp.y), from: c.id, to: k.id });
+  }
+  for (const pr of c.products) {
+    leafPaths.push({ d: elbow(end, p.y, SPINE_LEAF, LEAF.x, leafY[pr.id]), owner: c.id });
+  }
+}
+const parents = Object.fromEntries(companies.map((c) => [c.id, c.parent]));
+const layout = { pos, leafY, COL, LEAF };
+---
+<figure class="stemma-figure" aria-labelledby="struktur-title" data-stemma>
+  <figcaption class="stemma-caption">
+    <span class="stemma-caption__label">{s.home.figLabel}</span>
+    <h2 id="struktur-title" class="stemma-caption__title">{s.home.figTitle}</h2>
+    <p class="stemma-caption__hint">{s.home.figHint}</p>
+  </figcaption>
+
+  <div class="stemma" style={`--stemma-h:${H}px`}>
+    <svg class="stemma__lines" viewBox={`0 0 1000 ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {leafPaths.map((e) => <path d={e.d} data-owner={e.owner} />)}
+      {edges.map((e) => <path d={e.d} data-from={e.from} data-to={e.to} />)}
+      {companies.map((c) => {
+        const p = pos[c.id]; const col = COL[p.depth];
+        return <path class="rule" d={`M${col.x} ${p.y}H${col.x + col.w}`} data-rule={c.id} />;
+      })}
+      {companies.map((c) => c.products.map((pr) => (
+        <path class="rule rule--leaf" d={`M${LEAF.x} ${leafY[pr.id]}H1000`} data-owner={c.id} />
+      )))}
+    </svg>
+    <ol class="stemma__tree" role="list">
+      <Branch company={root} lang={lang} layout={layout} />
+    </ol>
+  </div>
+
+  <p class="stemma-legend">
+    <span class="stemma-legend__title">{s.home.legend}:</span>
+    {(['live', 'development', 'planned'] as const).map((k) => (
+      <span class="stemma-legend__item"><span class={`glyph glyph--${k}`} aria-hidden="true">{statusGlyph[k]}</span> {s.status[k]}</span>
+    ))}
+  </p>
+
+  <div class="folios" data-folios>
+    {companies.map((c) => <Folio company={c} lang={lang} />)}
+  </div>
+</figure>
+
+<script type="application/json" id="stemma-parents" set:html={JSON.stringify(parents)} />
+
+<script>
+  const fig = document.querySelector<HTMLElement>('[data-stemma]');
+  if (fig) {
+    const parents: Record<string, string | null> = JSON.parse(document.getElementById('stemma-parents')!.textContent || '{}');
+    const ids = Object.keys(parents);
+    const rootId = ids.find((id) => parents[id] === null)!;
+    const holder = fig.querySelector<HTMLElement>('[data-folios]')!;
+    const home = holder.parentElement!; const homeNext = holder.nextSibling;
+    const folios = new Map(ids.map((id) => [id, document.getElementById(id) as HTMLElement]));
+    const narrow = window.matchMedia('(max-width: 879px)');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let current = '';
+
+    const chain = (id: string) => { const out: string[] = []; let c: string | null = id; while (c) { out.push(c); c = parents[c]; } return out; };
+
+    function place() {
+      if (!current) return;
+      if (narrow.matches && current !== rootId) {
+        const li = fig!.querySelector<HTMLElement>(`[data-branch="${current}"]`);
+        const sub = li?.querySelector(':scope > ol');
+        if (li) li.insertBefore(holder, sub ?? null);
+      } else if (holder.parentElement !== home) {
+        home.insertBefore(holder, homeNext);
+      }
+    }
+
+    function select(id: string, opts: { focus?: boolean; product?: string } = {}) {
+      if (!folios.has(id)) return;
+      const changed = id !== current;
+      current = id;
+      fig!.dataset.selected = id;
+      fig!.classList.toggle('is-focused', id !== rootId);
+      const lit = new Set(chain(id));
+      fig!.querySelectorAll<HTMLElement>('[data-node]').forEach((a) => {
+        const on = a.dataset.node === id;
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        a.classList.toggle('is-path', lit.has(a.dataset.node!) && id !== rootId);
+      });
+      fig!.querySelectorAll<SVGPathElement>('.stemma__lines path').forEach((p) => {
+        const on = id !== rootId && (
+          (p.dataset.to && lit.has(p.dataset.to)) || p.dataset.owner === id || (p.dataset.rule && lit.has(p.dataset.rule)));
+        p.classList.toggle('is-lit', !!on);
+      });
+      fig!.querySelectorAll<HTMLElement>('[data-leaf-owner]').forEach((l) => l.classList.toggle('is-lit', id !== rootId && l.dataset.leafOwner === id));
+      folios.forEach((f, key) => {
+        const show = key === id;
+        f.hidden = !show;
+        if (show && changed) { f.classList.remove('is-entering'); void f.offsetWidth; f.classList.add('is-entering'); }
+      });
+      document.querySelectorAll<HTMLElement>('[data-product-row]').forEach((r) => r.classList.toggle('is-marked', r.dataset.productRow === opts.product));
+      place();
+      if (opts.focus) {
+        const f = folios.get(id)!;
+        const heading = f.querySelector<HTMLElement>('[data-folio-heading]');
+        heading?.focus({ preventScroll: true });
+        f.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
+      }
+    }
+
+    fig.classList.add('is-live');
+    folios.forEach((f) => (f.hidden = true));
+
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+      if (!a || a.origin !== location.origin || a.pathname !== location.pathname) return;
+      const id = decodeURIComponent(a.hash.slice(1));
+      if (!folios.has(id)) return;
+      e.preventDefault();
+      history.replaceState(null, '', id === rootId ? location.pathname : `#${id}`);
+      const inFigure = fig.contains(a);
+      if (!inFigure) fig.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+      select(id, { focus: inFigure, product: a.dataset.product });
+    });
+
+    narrow.addEventListener('change', place);
+    const initial = decodeURIComponent(location.hash.slice(1));
+    select(folios.has(initial) ? initial : rootId);
+    if (folios.has(initial) && initial !== rootId) fig.scrollIntoView({ block: 'start' });
+  }
+</script>

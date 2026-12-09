@@ -1,0 +1,22 @@
+---
+import { t, statusGlyph, type Lang, type Product } from '../lib/site';
+interface Props { products: Product[]; lang: Lang; compact?: boolean }
+const { products, lang, compact = false } = Astro.props;
+const s = t[lang];
+---
+<ul class={`plist${compact ? ' plist--compact' : ''}`} role="list">
+  {products.map((p) => (
+    <li class="plist__row" data-product-row={compact ? undefined : p.id}>
+      <span class={`glyph glyph--${p.status}`} aria-hidden="true">{statusGlyph[p.status]}</span>
+      <span class="plist__main">
+        <span class="plist__name">
+          {p.url
+            ? <a href={p.url} rel="noopener">{p.name[lang]}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> {s.opensNew}</span></a>
+            : p.name[lang]}
+        </span>
+        {!compact && <span class="plist__summary">{p.summary[lang]}</span>}
+      </span>
+      <span class="plist__status">{s.status[p.status]}</span>
+    </li>
+  ))}
+</ul>

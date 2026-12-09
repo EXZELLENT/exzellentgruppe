@@ -1,0 +1,57 @@
+---
+import { t, WEB3FORMS_KEY, type Lang } from '../lib/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t[lang].contact;
+---
+<form class="cform" action="https://api.web3forms.com/submit" method="POST" data-cform
+      data-msg-notready={c.notReady} data-msg-sending={c.sending} data-msg-ok={c.ok} data-msg-fail={c.fail}>
+  <!-- WEB3FORMS: the access key is a placeholder until the owner creates the form. See TODO-OWNER.md. -->
+  <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
+  <input type="hidden" name="subject" value="exzellentgruppe.de: Kontakt" />
+  <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <div class="cform__row">
+    <label for="cf-name">{c.name} <span class="cform__req">({c.required})</span></label>
+    <input id="cf-name" name="name" type="text" autocomplete="name" required />
+  </div>
+  <div class="cform__row">
+    <label for="cf-email">{c.email} <span class="cform__req">({c.required})</span></label>
+    <input id="cf-email" name="email" type="email" autocomplete="email" required />
+  </div>
+  <div class="cform__row cform__row--wide">
+    <label for="cf-topic">{c.topic}</label>
+    <select id="cf-topic" name="topic">
+      {c.topics.map((x) => <option>{x}</option>)}
+    </select>
+  </div>
+  <div class="cform__row cform__row--wide">
+    <label for="cf-msg">{c.message} <span class="cform__req">({c.required})</span></label>
+    <textarea id="cf-msg" name="message" rows="5" required></textarea>
+  </div>
+  <div class="cform__row cform__row--wide cform__consent">
+    <input id="cf-consent" name="consent" type="checkbox" required />
+    <label for="cf-consent">{c.consent} <a href="https://exzellentgruppe.de/datenschutz">{c.privacy}</a></label>
+  </div>
+  <div class="cform__row cform__row--wide cform__foot">
+    <button type="submit" class="button">{c.send}</button>
+    <p class="cform__status" role="status" aria-live="polite" data-cform-status></p>
+  </div>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-cform]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('[data-cform-status]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const key = (form.elements.namedItem('access_key') as HTMLInputElement).value;
+      if (key.includes('PLACEHOLDER')) { status.textContent = form.dataset.msgNotready!; return; }
+      status.textContent = form.dataset.msgSending!;
+      try {
+        const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+        const json = await res.json();
+        status.textContent = json.success ? form.dataset.msgOk! : form.dataset.msgFail!;
+        if (json.success) form.reset();
+      } catch { status.textContent = form.dataset.msgFail!; }
+    });
+  });
+</script>
