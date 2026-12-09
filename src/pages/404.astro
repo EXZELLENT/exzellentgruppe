@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { route } from '../lib/site';
+---
+<Base title="Seite nicht gefunden · Page not found" description="" lang="de" noindex>
+  <main id="inhalt" tabindex="-1">
+    <section class="wrap pagehero pagehero--compact">
+      <p class="runninghead"><span>404</span><span>Exzellent Gruppe</span></p>
+      <div class="pagehero__grid">
+        <h1 class="pagehero__title">Diese Seite gibt es nicht.</h1>
+        <div class="pagehero__aside">
+          <p class="pagehero__lede">Vielleicht hat sich die Adresse geändert. <a class="link-arrow" href={route('home', 'de')}>Zur Startseite<span aria-hidden="true"> →</span></a></p>
+          <p class="pagehero__lede" lang="en">This page does not exist. Perhaps the address has changed. <a class="link-arrow" href={route('home', 'en')}>Go to the home page<span aria-hidden="true"> →</span></a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

@@ -7,16 +7,28 @@ import '../family/gruppe.css';
 import '../styles/site.css';
 import footer from '../family/footer.json';
 import SiteHeader from '../components/SiteHeader.astro';
-import { href, t } from '../lib/site';
+import { href, route, t, type Lang, type NavKey } from '../lib/site';
 interface Props {
-  title: string; description?: string; lang?: 'de' | 'en';
+  title: string; description?: string; lang?: Lang;
   /** Path of this page in the other language, relative to the base (e.g. 'en/'). */
   alternate?: string;
-  current?: 'home' | 'zellingo';
+  current?: NavKey | 'home' | 'legal';
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
 }
-const { title, description = '', lang = 'de', alternate, current = 'home' } = Astro.props;
+const { title, description = '', lang = 'de', alternate, current = 'home', ogType = 'website', noindex = false } = Astro.props;
 const f = footer[lang];
 const other = lang === 'de' ? 'en' : 'de';
+// Absolute URLs for canonical, hreflang and social cards. Astro.site and the base come from astro.config (PAGES_SITE / PAGES_BASE).
+const site = Astro.site ?? new URL('https://exzellentgruppe.de');
+const abs = (path: string) => new URL(path, site).href;
+const canonical = abs(Astro.url.pathname);
+const altUrl = alternate !== undefined ? abs(href(alternate)) : undefined;
+const deUrl = lang === 'de' ? canonical : altUrl;
+const enUrl = lang === 'en' ? canonical : altUrl;
+const ogImage = abs(href('og.png'));
+const ogAlt = lang === 'de' ? 'Exzellent Gruppe: Sprache, Bildung und der Blick nach oben.' : 'Exzellent Gruppe: language, learning and a view beyond.';
+const here = (key: 'impressum' | 'privacy') => (Astro.url.pathname === route(key, lang) ? 'page' : undefined);
 ---
 <!doctype html>
 <html lang={lang}>
@@ -26,11 +38,29 @@ const other = lang === 'de' ? 'en' : 'de';
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#F5F2EC" />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
-    {alternate && <link rel="alternate" hreflang={other} href={href(alternate)} />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="sitemap" href={href('sitemap-index.xml')} />
+    {deUrl && enUrl && <link rel="alternate" hreflang="de" href={deUrl} />}
+    {deUrl && enUrl && <link rel="alternate" hreflang="en" href={enUrl} />}
+    {deUrl && enUrl && <link rel="alternate" hreflang="x-default" href={deUrl} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Exzellent Gruppe" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_GB'} />
+    <meta property="og:locale:alternate" content={other === 'de' ? 'de_DE' : 'en_GB'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
   </head>
   <body>
     <a class="skip" href="#inhalt">{t[lang].skip}</a>
@@ -41,9 +71,9 @@ const other = lang === 'de' ? 'en' : 'de';
       <nav aria-label={f.sisters}>
         {footer.sites.map((s) => <a href={s.url}>{s.name}</a>)}
       </nav>
-      <nav>
-        <a href="https://exzellentgruppe.de/impressum">{f.impressum}</a>
-        <a href="https://exzellentgruppe.de/datenschutz">{f.privacy}</a>
+      <nav aria-label={lang === 'de' ? 'Rechtliches' : 'Legal'}>
+        <a href={route('impressum', lang)} aria-current={here('impressum')}>{f.impressum}</a>
+        <a href={route('privacy', lang)} aria-current={here('privacy')}>{f.privacy}</a>
       </nav>
     </footer>
   </body>

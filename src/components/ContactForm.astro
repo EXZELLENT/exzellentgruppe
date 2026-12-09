@@ -1,5 +1,5 @@
 ---
-import { t, WEB3FORMS_KEY, type Lang } from '../lib/site';
+import { route, t, WEB3FORMS_KEY, type Lang } from '../lib/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = t[lang].contact;
@@ -30,7 +30,7 @@ const c = t[lang].contact;
   </div>
   <div class="cform__row cform__row--wide cform__consent">
     <input id="cf-consent" name="consent" type="checkbox" required />
-    <label for="cf-consent">{c.consent} <a href="https://exzellentgruppe.de/datenschutz">{c.privacy}</a></label>
+    <label for="cf-consent">{c.consent} <a href={route('privacy', lang)}>{c.privacy}</a></label>
   </div>
   <div class="cform__row cform__row--wide cform__foot">
     <button type="submit" class="button">{c.send}</button>
@@ -39,19 +39,6 @@ const c = t[lang].contact;
 </form>
 
 <script>
-  document.querySelectorAll<HTMLFormElement>('[data-cform]').forEach((form) => {
-    const status = form.querySelector<HTMLElement>('[data-cform-status]')!;
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const key = (form.elements.namedItem('access_key') as HTMLInputElement).value;
-      if (key.includes('PLACEHOLDER')) { status.textContent = form.dataset.msgNotready!; return; }
-      status.textContent = form.dataset.msgSending!;
-      try {
-        const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
-        const json = await res.json();
-        status.textContent = json.success ? form.dataset.msgOk! : form.dataset.msgFail!;
-        if (json.success) form.reset();
-      } catch { status.textContent = form.dataset.msgFail!; }
-    });
-  });
+  import { enhanceForms } from '../scripts/web3forms';
+  enhanceForms();
 </script>

@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import GroupTree from './GroupTree.astro';
 import ContactForm from './ContactForm.astro';
-import { companies, asOf, t, type Lang } from '../lib/site';
+import { companies, asOf, route, t, type Lang, type RouteKey } from '../lib/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t[lang];
@@ -59,7 +59,7 @@ const depth = (id: string): number => { const c = companies.find((x) => x.id ===
             <dt><span class="readers__num" aria-hidden="true">{String.fromCharCode(97 + i)}</span>{r.term}</dt>
             <dd>
               <p>{r.text}</p>
-              <a class="link-arrow" href={r.link}>{r.linkText}<span aria-hidden="true"> →</span></a>
+              <a class="link-arrow" href={r.link.startsWith('#') ? r.link : route(r.link as RouteKey, lang)}>{r.linkText}<span aria-hidden="true"> →</span></a>
             </dd>
           </div>
         ))}

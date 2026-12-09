@@ -1,5 +1,5 @@
 ---
-import { companies, href, t, statusGlyph, type Company, type Lang } from '../lib/site';
+import { companies, href, route, t, type Company, type Lang } from '../lib/site';
 import ProductList from './ProductList.astro';
 interface Props { company: Company; lang: Lang }
 const { company: c, lang } = Astro.props;
@@ -16,6 +16,9 @@ const others = companies.filter((x) => x.parent !== null);
     <p class="folio__actions">
       {c.page && (
         <a class="link-arrow" href={href(c.page[lang])}>{s.companyPage}<span aria-hidden="true"> →</span></a>
+      )}
+      {isRoot && (
+        <a class="link-arrow" href={route('about', lang)}>{s.nav.about}<span aria-hidden="true"> →</span></a>
       )}
       {!isRoot && (
         <a class="link-out" href={c.url} rel="noopener">{c.domain}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> {s.opensNew}</span></a>
