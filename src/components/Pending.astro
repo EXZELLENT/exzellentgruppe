@@ -1,0 +1,9 @@
+---
+/** A visible gap for a fact the owner has not supplied yet, e.g. "[Gründungsdatum: folgt]". Never fill these in by guessing. */
+import { t, type Lang } from '../lib/site';
+interface Props { label: string; lang: Lang; block?: boolean }
+const { label, lang, block = false } = Astro.props;
+---
+{block
+  ? <p class="pending pending--block">[{label}: {t[lang].pending}]</p>
+  : <span class="pending">[{label}: {t[lang].pending}]</span>}

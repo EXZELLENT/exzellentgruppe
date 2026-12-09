@@ -1,0 +1,126 @@
+---
+/**
+ * Every product in one index, generated from companies.json.
+ * Without JS the full list shows; the filter island (script below) reveals the filters and narrows the list.
+ * Filters can be preset by URL: ?company=<id>&audience=<key>.
+ */
+import Base from '../layouts/Base.astro';
+import { asOf, audiences, companies, companyHref, routes, t, statusGlyph, type Lang } from '../lib/site';
+import { products as copy } from '../lib/copy';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const p = copy[lang];
+const owners = companies.filter((c) => c.products.length > 0);
+const rows = owners.flatMap((c) => c.products.map((pr) => ({ ...pr, company: c })));
+const usedAudiences = Object.keys(audiences).filter((k) => rows.some((r) => r.audiences.includes(k)));
+const total = rows.length;
+---
+<Base title={p.title} description={p.description} lang={lang} current="products" alternate={routes.products[lang === 'de' ? 'en' : 'de']}>
+  <main id="inhalt" tabindex="-1">
+    <header class="wrap pagehero pagehero--compact">
+      <p class="runninghead"><span>{p.runningHead}</span><span>{s.asOfLabel} {asOf[lang]}</span></p>
+      <div class="pagehero__grid">
+        <h1 class="pagehero__title">{p.h1}</h1>
+        <div class="pagehero__aside"><p class="pagehero__lede">{p.lede}</p></div>
+      </div>
+    </header>
+
+    <section class="wrap section catalogue" aria-labelledby="catalogue-title" data-catalogue>
+      <h2 id="catalogue-title" class="visually-hidden">{p.h1}</h2>
+      <form class="filters" hidden data-filters aria-label={p.filterTitle}>
+        <fieldset class="filters__group">
+          <legend class="filters__legend">{p.company}</legend>
+          <div class="filters__options">
+            <label class="filters__option"><input type="radio" name="company" value="" checked /> <span>{p.all}</span></label>
+            {owners.map((c) => (
+              <label class="filters__option"><input type="radio" name="company" value={c.id} /> <span>{c.name}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="filters__group">
+          <legend class="filters__legend">{p.audience}</legend>
+          <div class="filters__options">
+            <label class="filters__option"><input type="radio" name="audience" value="" checked /> <span>{p.all}</span></label>
+            {usedAudiences.map((k) => (
+              <label class="filters__option"><input type="radio" name="audience" value={k} /> <span>{audiences[k][lang]}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="filters__foot">
+          <p class="filters__count" role="status" aria-live="polite" data-count
+             data-tpl-all={p.count(total, total)} data-tpl-some={p.count(999, total).replace('999', '{n}')}>{p.count(total, total)}</p>
+          <button type="reset" class="filters__reset" data-reset>{p.reset}</button>
+        </div>
+      </form>
+
+      <div class="ledger-head" aria-hidden="true">
+        <span>{p.cols.name}</span><span>{p.cols.company}</span><span>{p.cols.audience}</span><span>{p.cols.status}</span>
+      </div>
+      <ol class="catalogue__list" role="list" data-list>
+        {rows.map((r) => (
+          <li class="item" data-company={r.company.id} data-audiences={r.audiences.join(' ')}>
+            <div class="item__main">
+              <h3 class="item__name">
+                {r.url
+                  ? <a href={r.url} rel="noopener">{r.name[lang]}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> {s.opensNew}</span></a>
+                  : r.name[lang]}
+              </h3>
+              <p class="item__summary">{r.summary[lang]}</p>
+              {!r.url && <p class="item__noaddr">{p.noAddress}</p>}
+            </div>
+            <p class="item__company"><span class="item__label">{p.cols.company}: </span><a href={companyHref(r.company, lang)}><span class="item__num">{r.company.number}</span> {r.company.name}</a></p>
+            <p class="item__audience"><span class="item__label">{p.cols.audience}: </span>{r.audiences.map((k) => audiences[k][lang]).join(', ')}</p>
+            <p class="item__status"><span class={`glyph glyph--${r.status}`} aria-hidden="true">{statusGlyph[r.status]}</span> {s.status[r.status]}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="catalogue__empty" hidden data-empty>{p.empty}</p>
+      <p class="catalogue__note">{p.audienceNote}</p>
+    </section>
+  </main>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-catalogue]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('[data-filters]')!;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-list] > li')];
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+    const value = (name: string) => (form.elements.namedItem(name) as RadioNodeList).value;
+
+    function apply(updateUrl = true) {
+      const company = value('company');
+      const audience = value('audience');
+      let shown = 0;
+      for (const li of items) {
+        const ok = (!company || li.dataset.company === company) && (!audience || li.dataset.audiences!.split(' ').includes(audience));
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      count.textContent = shown === items.length ? count.dataset.tplAll! : count.dataset.tplSome!.replace('{n}', String(shown));
+      empty.hidden = shown > 0;
+      reset.hidden = !company && !audience;
+      if (updateUrl) {
+        const url = new URL(location.href);
+        company ? url.searchParams.set('company', company) : url.searchParams.delete('company');
+        audience ? url.searchParams.set('audience', audience) : url.searchParams.delete('audience');
+        history.replaceState(null, '', url);
+      }
+    }
+
+    // Preset from the URL, e.g. links from the company pages.
+    const params = new URL(location.href).searchParams;
+    for (const name of ['company', 'audience']) {
+      const v = params.get(name);
+      const input = v && form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(v)}"]`);
+      if (input) input.checked = true;
+    }
+    form.hidden = false;
+    form.addEventListener('change', () => apply());
+    form.addEventListener('reset', () => setTimeout(() => apply(), 0));
+    apply(false);
+  }
+</script>
