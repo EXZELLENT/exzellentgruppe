@@ -29,7 +29,7 @@ Both pages are structured after § 5 DDG and Art. 13 DSGVO and carry a visible "
 - [ ] Confirm each status (Running / In development / Planned). Current guesses: app, Sprachwerk, Sprach Café running; Hub, aptitude test, games in development; Expats arrival and Residences and all three RRR programmes planned.
 - [ ] Confirm the audiences used by the product filter (our reading): learners, newcomers to Germany, teams and teachers, job candidates, partners and research. The products page says they are provisional.
 - [ ] One-line descriptions for the RRR Gruppe programmes (currently only "programme for … ") and for the Exzellent app (currently "Exzellent's learning app").
-- [ ] Public addresses: zellingo.com and rrrgruppe.de are linked but not live yet; extraterrestrial./mars./energy.rrrgruppe.de are not linked until they exist.
+- [ ] Public addresses: zellingo.de and rrrgruppe.de are linked and live; extraterrestrial./mars./energy.rrrgruppe.de are not linked until they exist.
 
 ## Company pages (Exzellent, Zellingo, RRR Gruppe)
 - [ ] Registered office, founding date and contact person for each (fact sheets show "Angabe folgt").

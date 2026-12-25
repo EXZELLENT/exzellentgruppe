@@ -1,6 +1,6 @@
 # exzellentgruppe.de: build brief
 
-Exzellent Gruppe is the parent company. It owns **Exzellent** (exzellent.co, the learning app and education business), which runs **Zellingo** (zellingo.com, language labs: Sprachwerk German courses and Sprach Café events), and **RRR Gruppe** (rrrgruppe.de, space exploration: extraterrestrial, Mars and energy programmes). This site carries the most information: who the group is, everything it runs, and how to reach it. Readers: partners, banks, press, job seekers.
+Exzellent Gruppe is the parent company. It owns **Exzellent** (exzellent.co, the learning app and education business), which runs **Zellingo** (zellingo.de, language labs: Sprachwerk German courses and Sprach Café events), and **RRR Gruppe** (rrrgruppe.de, space exploration: extraterrestrial, Mars and energy programmes). This site carries the most information: who the group is, everything it runs, and how to reach it. Readers: partners, banks, press, job seekers.
 
 **Temperament:** calm, editorial, trustworthy, like a well-made annual report. Warm paper, ink, one deep green accent. Display face Newsreader (serif), text Hanken Grotesk. Motion almost none: slow fades only.
 
