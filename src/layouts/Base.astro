@@ -37,6 +37,8 @@ const here = (key: 'impressum' | 'privacy') => (Astro.url.pathname === route(key
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {/* Proves to Google Search Console that the site is ours. It must stay, or the access ends. */}
+    {canonical === new URL('/', site).href && <meta name="google-site-verification" content="sr1Z1ic6SknP14ZvxMiqWDSm5TzN46GJPl7E0EYwk70" />}
     <meta name="theme-color" content="#F5F2EC" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
